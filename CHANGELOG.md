@@ -4,6 +4,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+### Seguridad
+- **Una columna personal (usuario SAP, nombre, RUT…) dejaba filtrar por ella si también salía en el resultado.** En
+  sistemas con datos productivos o enmascarados, `WHERE ernam = …` se bloqueaba solo si ERNAM no estaba en el SELECT:
+  pidiéndola también, con `SELECT *`, con `count_rows` agrupado o con `where`/`order_by` en `table_contents`, devolvía
+  las filas de esa persona, enmascaradas pero filtradas; un alias cruzado o una expresión sacaba además el valor en
+  claro. El chequeo, además, corría después de consultar SAP. Ahora una columna personal solo puede ir como columna
+  simple del SELECT principal; en WHERE, ON, GROUP BY, ORDER BY, HAVING, DISTINCT, subconsultas, CTE (también
+  `+cte~col`), alias o expresiones se rechaza en la vista previa y antes de ejecutar la consulta en SAP, sin importar
+  mayúsculas, alias de tabla ni `tabla~campo`. `*` (incluido `COUNT( * )`) junto a UNION, INTERSECT o EXCEPT,
+  también dentro de un CTE, se rechaza siempre: la columna entraría sin nombrarse. Con PERSONAS_NEGOCIO elevada o en
+  sistemas de prueba no cambia nada. Consultas que hoy funcionan en productivo (recuentos agrupados por
+  usuario, filtros por quien creó) pasan a fallar: filtra por la clave del documento.
+
 ## [2.2.0] - 2026-11-04
 
 Más control al escribir, órdenes desde el agente y una corrección de seguridad para los clientes que muestran solo la
