@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-11-30
+
+Corrección de seguridad en la protección de columnas personales.
+
 ### Seguridad
 - **Una columna personal (usuario SAP, nombre, RUT…) dejaba filtrar por ella si también salía en el resultado.** En
   sistemas con datos productivos o enmascarados, `WHERE ernam = …` se bloqueaba solo si ERNAM no estaba en el SELECT:
