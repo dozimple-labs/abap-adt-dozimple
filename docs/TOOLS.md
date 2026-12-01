@@ -758,7 +758,7 @@ Filas de una tabla, vista o CDS, con columnas y filtro opcionales. Atajo de sql_
 
 ### `count_rows` — Contar filas
 
-Cuenta las filas de una tabla o vista, con condición opcional y agrupación opcional (p. ej. por año o por estado), sin traer datos. Úsala antes de sql_query o table_contents para saber el tamaño real de lo que vas a pedir. Misma política que sql_query: tablas vetadas y columnas personales en WHERE se bloquean.
+Cuenta las filas de una tabla o vista, con condición opcional y agrupación opcional (p. ej. por año o por estado), sin traer datos. Úsala antes de sql_query o table_contents para saber el tamaño real de lo que vas a pedir. Misma política que sql_query: tablas vetadas y columnas personales en WHERE o GROUP BY se bloquean.
 
 | | |
 |---|---|
