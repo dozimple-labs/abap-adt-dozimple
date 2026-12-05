@@ -4,6 +4,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+### Cambiado
+- **`run_atc` sin `variant` avisa que usa la variante por defecto del sistema.** La salida lo dice y sugiere pasar la misma variante explícita (p. ej. una `S4HANA_READINESS_*`) para la preparación a S/4HANA o para comparar con un informe. Sin llamadas extra a SAP; la caché de resultados no cambia.
+
+### Corregido
+- **`run_unit_tests` ya no supone `CLAS`.** Sin `object_type` resuelve el objeto por nombre, así que un grupo de funciones o un programa con clases de test locales funciona; antes daba «No existe CLAS …». Con `object_type` explícito no cambia nada.
+
 ## [2.2.1] - 2026-11-30
 
 Corrección de seguridad en la protección de columnas personales.

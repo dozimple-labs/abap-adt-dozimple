@@ -14,15 +14,17 @@ export default defineTool({
   timeoutMs: 120_000,
   title: "Ejecutar ABAP Unit",
   description:
-    "Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por método, con el detalle de cada " +
-    "fallo. Solo corre tests RISK LEVEL HARMLESS y DURATION SHORT. Si no hay clases de test lo dice: cero tests no es un éxito.",
+    "Ejecuta los tests ABAP Unit de una clase, grupo de funciones o programa (clases de test locales incluidas) y " +
+    "devuelve el resultado por método con el detalle de cada fallo. Sin object_type se resuelve por nombre. Solo " +
+    "tests HARMLESS y SHORT. Si no hay clases de test lo dice: cero tests no es un éxito.",
   access: "exec",
   // Sin confirmación, decidido: solo tests HARMLESS/SHORT, solo en DEV, y queda en el registro de auditoría.
   confirm: false,
   requires: { adt: ["/sap/bc/adt/abapunit/testruns"] },
   input: {
     object_name: z.string().min(1),
-    object_type: z.string().default("CLAS").describe(TYPE_HELP),
+    // Sin valor por defecto: con "CLAS" fijo un grupo de funciones o un programa daba «No existe CLAS ...».
+    object_type: z.string().optional().describe(`${TYPE_HELP} Sin tipo se resuelve por nombre.`),
   },
   async run({ object_name, object_type }, ctx) {
     const { sap } = ctx;
