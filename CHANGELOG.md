@@ -4,6 +4,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-05
+
+Actualización de dependencias transitivas con vulnerabilidades conocidas. Sin cambios de funcionalidad.
+
+### Seguridad
+- **cross-spawn (7.0.6 a 7.1.2):** corrige la inyección de comandos en Windows (severidad crítica).
+- **fast-xml-parser (5.11.1 a 5.12.1):** corrige el DoS por complejidad cuadrática al leer XML. El MCP la usa para leer el XML de ADT, aunque llega solo por abap-adt-api y @abaplint/core.
+- **hono (4.13.14 a 4.13.23):** corrige fallas moderadas en el transporte HTTP.
+- **@hono/node-server (2.1.1 a 2.1.11):** corrige fallas moderadas en el transporte HTTP.
+- Se actualizan también cinco dependencias de fast-xml-parser, todas en parche o menor: @nodable/entities, fast-xml-builder, is-unsafe, strnum y xml-naming.
+
 ## [2.2.1] - 2026-11-30
 
 Corrección de seguridad en la protección de columnas personales.
