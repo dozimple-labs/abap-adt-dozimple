@@ -278,7 +278,7 @@ Salida estructurada (`structuredContent`, además del texto):
 
 ### `run_unit_tests` — Ejecutar ABAP Unit
 
-Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por método, con el detalle de cada fallo. Solo corre tests RISK LEVEL HARMLESS y DURATION SHORT. Si no hay clases de test lo dice: cero tests no es un éxito.
+Ejecuta los tests ABAP Unit de una clase, grupo de funciones o programa (clases de test locales incluidas) y devuelve el resultado por método con el detalle de cada fallo. Sin object_type se resuelve por nombre. Solo tests HARMLESS y SHORT. Si no hay clases de test lo dice: cero tests no es un éxito.
 
 | | |
 |---|---|
@@ -290,7 +290,7 @@ Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por 
 |---|---|---|---|
 | `system` | string |  | Sistema SAP configurado. Obligatorio si hay varios y ninguno por defecto. |
 | `object_name` * | string |  |  |
-| `object_type` | string | "CLAS" | Tipo corto: PROG, INCL, CLAS, INTF, FUGR, FUNC, DDLS, DDLX, DCLS, TABL, STRU, VIEW, DTEL, DOMA, TTYP, MSAG, XSLT, BDEF, SRVD, SRVB, ENHO. También vale el tipo ADT (p. ej. PROG/P). |
+| `object_type` | string |  | Tipo corto: PROG, INCL, CLAS, INTF, FUGR, FUNC, DDLS, DDLX, DCLS, TABL, STRU, VIEW, DTEL, DOMA, TTYP, MSAG, XSLT, BDEF, SRVD, SRVB, ENHO. También vale el tipo ADT (p. ej. PROG/P). Sin tipo se resuelve por nombre. |
 
 \* obligatorio
 
