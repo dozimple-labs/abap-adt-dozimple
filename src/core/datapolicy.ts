@@ -2,7 +2,7 @@ import type { SystemConfig } from "./config.js";
 import type { SapConnection } from "./connection.js";
 import { noteDataRead } from "./datareads.js";
 import { BLOCKING, categorize, CATEGORY_LABEL, isElevated, type Elevable } from "./elevation.js";
-import { parseSources } from "./sqlparse.js";
+import { parseSources, tokenize } from "./sqlparse.js";
 import { normalizeError, ToolError } from "./errors.js";
 import { adtPathName, sqlLiteral } from "./objects.js";
 import { assertSelectOnly, rejectSensitive, SENSITIVE_COLUMNS, sensitiveHits, sqlWords } from "./policy.js";
@@ -52,6 +52,69 @@ export function isPersonalColumn(name: string, extra?: ReadonlySet<string>): boo
   return PII_COLUMNS.has(n) || USER_ID_COLUMNS.has(n) || USER_ID_RE.test(n) || !!extra?.has(n);
 }
 
+const piiPolicyError = (cls: DataClass, cols: string[]): ToolError =>
+  new ToolError(
+    "POLICY",
+    `En un sistema con datos ${cls === "prod" ? "productivos" : "enmascarados"}, las columnas personales (${cols.join(", ")}) ` +
+      `solo pueden pedirse como columna simple del SELECT: no en WHERE, ON, GROUP BY, ORDER BY, HAVING, DISTINCT, subconsultas, alias ni expresiones, aunque también se pidan en el SELECT.`,
+    "Filtra por la clave (KUNNR, LIFNR, PARTNER…) y deja que la columna salga enmascarada, o consulta un sistema de test. Separa las columnas del SELECT con comas.",
+  );
+
+const LIST_END = new Set(["WHERE", "GROUP", "ORDER", "HAVING", "UNION", "INTERSECT", "EXCEPT", "INTO", "UP"]);
+
+/**
+ * Antes de consultar: en masked/prod toda aparición de una columna personal tiene que ser un elemento simple
+ * (col o tab~col) de la lista de columnas del SELECT principal. Cualquier otra (WHERE, ON, GROUP BY, ORDER BY,
+ * HAVING, DISTINCT, subconsulta, CTE, otra rama de UNION, alias, expresión) se rechaza, también si la columna sale
+ * además en el SELECT o con SELECT *: filtrar, agrupar u ordenar por ella deja deducir su valor.
+ */
+export function assertPiiOnlySelected(cls: DataClass, sql: string, extra: string[] = []): void {
+  if (cls === "test") return;
+  const own = new Set(extra.map((c) => c.toUpperCase()));
+  const toks = tokenize(sql);
+  const depthAt: number[] = [];
+  let d = 0;
+  for (const t of toks) {
+    if (t.v === ")") d--;
+    depthAt.push(d);
+    if (t.v === "(") d++;
+  }
+  // Lista de columnas del SELECT principal: el primero a profundidad 0 (los CTE van entre paréntesis).
+  let start = -1;
+  let end = -1;
+  const sel = toks.findIndex((t, k) => t.t === "id" && t.v === "SELECT" && depthAt[k] === 0);
+  // UNION, INTERSECT y EXCEPT deduplican igual que DISTINCT (una rama con un literal dice si coincide): sin lista permitida.
+  const isSetOp = (t: (typeof toks)[number]) => t.t === "id" && ["UNION", "INTERSECT", "EXCEPT"].includes(t.v);
+  const setOp = toks.some((t, k) => isSetOp(t) && depthAt[k] === 0);
+  // Con «*» la columna personal entra sin nombrarse: una rama de literales revelaría su valor por deduplicación.
+  // A cualquier profundidad (también dentro de un CTE). COUNT( * ) cae también: es aceptable.
+  if (toks.some(isSetOp) && toks.some((t) => t.v === "*")) throw piiPolicyError(cls, ["* con UNION, INTERSECT o EXCEPT"]);
+  if (sel >= 0 && !setOp && toks[sel + 1]?.v !== "DISTINCT") {
+    const s0 = sel + (toks[sel + 1]?.v === "SINGLE" ? 2 : 1);
+    const closes = toks[s0]?.v === "FROM" ? LIST_END : new Set(["FROM"]);
+    start = toks[s0]?.v === "FROM" ? toks.findIndex((t, k) => k > s0 && t.v === "FIELDS" && depthAt[k] === 0) + 1 : s0;
+    if (start > 0) {
+      end = toks.findIndex((t, k) => k >= start && depthAt[k] === 0 && t.t === "id" && closes.has(t.v));
+      if (end < 0) end = toks.length;
+    }
+  }
+  const isSource = (k: number) => ["FROM", "JOIN"].includes(toks[k - 1]?.v ?? "");
+  const bad = new Set<string>();
+  toks.forEach((t, k) => {
+    // «+cte» suelto es el nombre de un CTE; «+cte~col» sí es una columna.
+    if (t.t !== "id" || (t.v.startsWith("+") && !t.v.includes("~"))) return;
+    // tokenize admite «.» en un identificador («ernam.»): se mira cada trozo, cerrando por defecto.
+    const name = t.v.split("~").pop()!.split(".").find((p) => isPersonalColumn(p, own));
+    if (!name) return;
+    // Nombre de tabla o su alias (FROM t AS x, FROM t x): no es una columna.
+    if (isSource(k) || (isSource(k - 1) && toks[k - 1].t === "id") || (toks[k - 1]?.v === "AS" && isSource(k - 2))) return;
+    const simple =
+      k >= start && k < end && depthAt[k] === 0 && (k === start || toks[k - 1].v === ",") && (k + 1 === end || toks[k + 1]?.v === ",");
+    if (!simple) bad.add(name);
+  });
+  if (bad.size) throw piiPolicyError(cls, [...bad]);
+}
+
 /**
  * En sistemas masked/prod una columna personal solo puede salir como columna
  * simple, para enmascararla. Usarla en un WHERE, un alias o una expresión
@@ -63,14 +126,8 @@ export function maskPii(cls: DataClass, sql: string, columns: string[], rows: Re
   const cols = new Set(columns.map((c) => c.toUpperCase()));
   const mentioned = new Set(sqlWords(sql).flatMap((w) => w.split("~")).filter((w) => isPersonalColumn(w, own)));
   const hidden = [...mentioned].filter((w) => !cols.has(w));
-  if (hidden.length) {
-    throw new ToolError(
-      "POLICY",
-      `En un sistema con datos ${cls === "prod" ? "productivos" : "enmascarados"}, las columnas personales (${hidden.join(", ")}) ` +
-        `solo pueden pedirse como columna simple del SELECT: no en WHERE, alias ni expresiones.`,
-      "Filtra por la clave (KUNNR, LIFNR, PARTNER…) y deja que la columna salga enmascarada, o consulta un sistema de test.",
-    );
-  }
+  // Defensa en profundidad: assertPiiOnlySelected ya lo rechazó antes de consultar.
+  if (hidden.length) throw piiPolicyError(cls, hidden);
   const masked = columns.filter((c) => isPersonalColumn(c, own));
   for (const row of rows) for (const c of masked) if (row[c] !== "" && row[c] !== null && row[c] !== undefined) row[c] = MASK;
   return masked;
@@ -208,6 +265,8 @@ export function readPreview(system: SystemConfig, sql: string, requestedRows: nu
   const q = assertSelectOnly(sql);
   rejectSensitive({ secrets: sensitiveHits(sqlWords(q)).secrets, hr: [] });
   const src = parseSources(q);
+  // Se rechaza ya en la vista previa: no tiene sentido pedir la conformidad de una consulta que no se va a ejecutar.
+  assertPiiOnlySelected(isElevated(system.id, "PERSONAS_NEGOCIO") ? "test" : dataClassOf(system), q, system.piiColumns ?? []);
   const cap = Math.min(requestedRows, rowCap(system));
   const cats = [...categorize(src.tables)].map(([c, t]) => `${c} (${t.join(", ")})`);
   return (
@@ -238,6 +297,13 @@ export function assertElevations(system: SystemConfig, names: Iterable<string>):
   return { categories: [...cats.keys()], elevated };
 }
 
+/** «SELECT *» o «x~*» en una consulta con JOIN (fuera de literales). */
+export function starOverJoin(sql: string): boolean {
+  const code = sql.replace(/'(?:[^']|'')*'/g, " ").toUpperCase();
+  if (!/\bJOIN\b/.test(code)) return false;
+  return /\bSELECT\s+(DISTINCT\s+|SINGLE\s+)?\*/.test(code) || /[A-Z0-9_/]~\*/.test(code) || /,\s*\*/.test(code);
+}
+
 /** Toda consulta de datos del usuario pasa por aquí: análisis de fuentes, veto, vistas, categorías, tope y enmascarado. */
 export async function guardedQuery(sap: SapConnection, system: SystemConfig, sql: string, requestedRows: number): Promise<GuardedResult> {
   const q = assertSelectOnly(sql);
@@ -249,9 +315,29 @@ export async function guardedQuery(sap: SapConnection, system: SystemConfig, sql
   // Categorías protegidas (seguridad, HCM): solo con elevación vigente; PERSONAS_NEGOCIO elevada quita el enmascarado.
   const elev = assertElevations(system, all);
   const cls = elev.elevated.includes("PERSONAS_NEGOCIO") ? "test" : dataClassOf(system);
+  // Columnas personales fuera de la lista simple del SELECT: se rechaza antes de que la consulta llegue a SAP.
+  assertPiiOnlySelected(cls, q, system.piiColumns ?? []);
   const cap = Math.min(requestedRows, rowCap(system));
+  // Con una unión, «SELECT *» o «alias~*» hace que ADT devuelva una columna por alias con la fila entera como texto:
+  // los nombres de columna ya no son campos y el enmascarado no los reconoce. Con datos no de prueba, se exige la
+  // lista de columnas (verificado en vivo en un gateway con datos productivos).
+  if (cls !== "test" && starOverJoin(q)) {
+    throw new ToolError(
+      "POLICY",
+      `En un sistema con datos ${cls === "prod" ? "productivos" : "enmascarados"}, una consulta con JOIN tiene que nombrar sus columnas: «SELECT *» o «alias~*» devuelve la fila entera por alias y saltaría el enmascarado de datos personales.`,
+      "Escribe las columnas: SELECT a~campo1, b~campo2 FROM … JOIN …",
+    );
+  }
   const r = await sap.query(q, cap);
   const columns = r.columns.map((c) => c.name);
+  // Defensa en profundidad: una columna cuyo valor no es escalar (estructura o fila agrupada) no se puede enmascarar.
+  if (cls !== "test") {
+    const composite = columns.filter((c) => r.values.some((v) => v[c] !== null && typeof v[c] === "object"));
+    if (composite.length) {
+      r.values.length = 0;
+      throw new ToolError("POLICY", `Consulta bloqueada: columnas compuestas (${composite.join(", ")}) que no se pueden enmascarar. Nombra las columnas concretas.`);
+    }
+  }
   // «SELECT *» no nombra las columnas: el veto se aplica también a lo que DEVUELVE SAP. Si llega alguna vetada, se
   // descarta el resultado entero antes de mostrar nada.
   const vetoed = columns.filter((c) => SENSITIVE_COLUMNS.includes(c.toUpperCase()));
