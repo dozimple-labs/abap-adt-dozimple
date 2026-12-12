@@ -4,6 +4,40 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+### Cambiado
+- **`run_atc` sin `variant` avisa que usa la variante por defecto del sistema.** La salida lo dice y sugiere pasar la misma variante explícita (p. ej. una `S4HANA_READINESS_*`) para la preparación a S/4HANA o para comparar con un informe. Sin llamadas extra a SAP; la caché de resultados no cambia.
+
+### Corregido
+- **`run_unit_tests` ya no supone `CLAS`.** Sin `object_type` resuelve el objeto por nombre, así que un grupo de funciones o un programa con clases de test locales funciona; antes daba «No existe CLAS …». Con `object_type` explícito no cambia nada.
+
+## [2.2.2] - 2026-12-05
+
+Actualización de dependencias transitivas con vulnerabilidades conocidas. Sin cambios de funcionalidad.
+
+### Seguridad
+- **cross-spawn (7.0.6 a 7.1.2):** corrige la inyección de comandos en Windows (severidad crítica).
+- **fast-xml-parser (5.11.1 a 5.12.1):** corrige el DoS por complejidad cuadrática al leer XML. El MCP la usa para leer el XML de ADT, aunque llega solo por abap-adt-api y @abaplint/core.
+- **hono (4.13.14 a 4.13.23):** corrige fallas moderadas en el transporte HTTP.
+- **@hono/node-server (2.1.1 a 2.1.11):** corrige fallas moderadas en el transporte HTTP.
+- Se actualizan también cinco dependencias de fast-xml-parser, todas en parche o menor: @nodable/entities, fast-xml-builder, is-unsafe, strnum y xml-naming.
+
+## [2.2.1] - 2026-11-30
+
+Corrección de seguridad en la protección de columnas personales.
+
+### Seguridad
+- **Una columna personal (usuario SAP, nombre, RUT…) dejaba filtrar por ella si también salía en el resultado.** En
+  sistemas con datos productivos o enmascarados, `WHERE ernam = …` se bloqueaba solo si ERNAM no estaba en el SELECT:
+  pidiéndola también, con `SELECT *`, con `count_rows` agrupado o con `where`/`order_by` en `table_contents`, devolvía
+  las filas de esa persona, enmascaradas pero filtradas; un alias cruzado o una expresión sacaba además el valor en
+  claro. El chequeo, además, corría después de consultar SAP. Ahora una columna personal solo puede ir como columna
+  simple del SELECT principal; en WHERE, ON, GROUP BY, ORDER BY, HAVING, DISTINCT, subconsultas, CTE (también
+  `+cte~col`), alias o expresiones se rechaza en la vista previa y antes de ejecutar la consulta en SAP, sin importar
+  mayúsculas, alias de tabla ni `tabla~campo`. `*` (incluido `COUNT( * )`) junto a UNION, INTERSECT o EXCEPT,
+  también dentro de un CTE, se rechaza siempre: la columna entraría sin nombrarse. Con PERSONAS_NEGOCIO elevada o en
+  sistemas de prueba no cambia nada. Consultas que hoy funcionan en productivo (recuentos agrupados por
+  usuario, filtros por quien creó) pasan a fallar: filtra por la clave del documento.
+
 ## [2.2.0] - 2026-11-04
 
 Más control al escribir, órdenes desde el agente y una corrección de seguridad para los clientes que muestran solo la

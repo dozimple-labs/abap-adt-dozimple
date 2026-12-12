@@ -126,7 +126,7 @@ la **[referencia completa](docs/TOOLS.md)**.
 | [`api_release_state`](docs/TOOLS.md#calidad) | **¿Está liberada esta API? ¿Cuál es su sucesor?** Estado de liberación de un objeto SAP (clase, FM/BAPI, tabla, CDS…) por contrato C0–C4 y su sucesor liberado, leído del propio sistema. | lectura |
 | [`sap_notes`](docs/TOOLS.md#calidad) | **Notas SAP en el sistema (SNOTE).** Estado de notas SAP en el sistema, como en SNOTE: descargada, implementación (completa, incompleta, versión anterior, implementable, obsoleta, no implementable), tratamiento, versión, componente y título. | lectura |
 | [`syntax_check`](docs/TOOLS.md#calidad) | **Chequeo de sintaxis SAP.** Chequeo de sintaxis real de SAP (no abaplint). | lectura |
-| [`run_unit_tests`](docs/TOOLS.md#calidad) | **Ejecutar ABAP Unit.** Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por método, con el detalle de cada fallo. | ejecuta (DEV) |
+| [`run_unit_tests`](docs/TOOLS.md#calidad) | **Ejecutar ABAP Unit.** Ejecuta los tests ABAP Unit de una clase, grupo de funciones o programa (clases de test locales incluidas) y devuelve el resultado por método con el detalle de cada fallo. | ejecuta (DEV) |
 
 <a id="g-exploracion"></a>
 ### Exploración del repositorio
@@ -350,7 +350,7 @@ Modelo de amenazas con STRIDE y OWASP Top 10 para aplicaciones LLM: **[docs/THRE
 ### Inicio rápido
 
 ```sh
-npm install -g --ignore-scripts @dozimple/abap-adt@2.2.0
+npm install -g --ignore-scripts @dozimple/abap-adt@2.2.2
 abap-adt-dozimple init --client claude-code      # o claude-desktop · kiro · cursor · vscode
 ```
 
@@ -365,7 +365,7 @@ las opciones. Paso a paso, lo mismo es:
 Con la versión exacta y sin scripts de instalación, igual que las dependencias del propio proyecto:
 
 ```sh
-npm install -g --ignore-scripts @dozimple/abap-adt@2.2.0
+npm install -g --ignore-scripts @dozimple/abap-adt@2.2.2
 PKG="$(npm root -g)/@dozimple/abap-adt"
 mkdir -p ~/.config/abap-adt-dozimple && chmod 700 ~/.config/abap-adt-dozimple
 cp "$PKG/config/systems.example.json" ~/.config/abap-adt-dozimple/systems.json   # sistemas, roles y permisos
@@ -381,9 +381,9 @@ Registro en el cliente MCP:
 ```
 
 Cada versión se publica desde el CI con [procedencia de npm](https://docs.npmjs.com/generating-provenance-statements):
-`npm view @dozimple/abap-adt@2.2.0 dist.attestations` muestra la atestación, y la release de GitHub incluye el
+`npm view @dozimple/abap-adt@2.2.2 dist.attestations` muestra la atestación, y la release de GitHub incluye el
 paquete, su bundle de Sigstore (`.sigstore.json`), el mismo bundle como procedencia in-toto (`.intoto.jsonl`)
-y el SBOM. Para comprobarlo: `gh attestation verify dozimple-abap-adt-2.2.0.tgz --repo <owner>/abap-adt-dozimple`.
+y el SBOM. Para comprobarlo: `gh attestation verify dozimple-abap-adt-2.2.2.tgz --repo <owner>/abap-adt-dozimple`.
 
 ### Modo de equipo por HTTP (identidad por persona)
 

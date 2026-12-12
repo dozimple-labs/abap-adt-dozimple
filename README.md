@@ -127,7 +127,7 @@ Summary per group; each tool's details — parameters, types, defaults, requirem
 | [`api_release_state`](docs/TOOLS.md#calidad) | **Is this API released? What is its successor?** Release state of an SAP object (class, function module/BAPI, table, CDS…) by contract C0–C4 and its released successor, read from the system itself. | read |
 | [`sap_notes`](docs/TOOLS.md#calidad) | **SAP notes in the system (SNOTE).** Whether a note is downloaded in this system, its implementation and processing status, version, component and title, per note or filtered by status/component; no SAP portal or S-user needed. | read |
 | [`syntax_check`](docs/TOOLS.md#calidad) | **SAP syntax check.** SAP's real syntax check (not abaplint), also on code not saved yet. | read |
-| [`run_unit_tests`](docs/TOOLS.md#calidad) | **Run ABAP Unit.** Runs the ABAP Unit tests of a class or program (harmless and short only) and returns the result per method, with each failure in detail. | executes (DEV) |
+| [`run_unit_tests`](docs/TOOLS.md#calidad) | **Run ABAP Unit.** Runs the ABAP Unit tests of a class, function group or program (local test classes included) and returns the result per method, with each failure in detail. | executes (DEV) |
 
 <a id="g-exploracion"></a>
 ### Repository exploration
@@ -347,7 +347,7 @@ Designed to pass a Security and Basis review without exceptions. Details: **[SEC
 ### Quick start
 
 ```sh
-npm install -g --ignore-scripts @dozimple/abap-adt@2.2.0
+npm install -g --ignore-scripts @dozimple/abap-adt@2.2.2
 abap-adt-dozimple init --client claude-code      # or claude-desktop · kiro · cursor · vscode
 ```
 
@@ -362,7 +362,7 @@ thing is:
 Pinned to an exact version, without install scripts, like the project's own dependencies:
 
 ```sh
-npm install -g --ignore-scripts @dozimple/abap-adt@2.2.0
+npm install -g --ignore-scripts @dozimple/abap-adt@2.2.2
 PKG="$(npm root -g)/@dozimple/abap-adt"
 mkdir -p ~/.config/abap-adt-dozimple && chmod 700 ~/.config/abap-adt-dozimple
 cp "$PKG/config/systems.example.json" ~/.config/abap-adt-dozimple/systems.json   # systems, roles and permissions
@@ -378,9 +378,9 @@ MCP client registration:
 ```
 
 Every release is published from CI with [npm provenance](https://docs.npmjs.com/generating-provenance-statements):
-`npm view @dozimple/abap-adt@2.2.0 dist.attestations` shows the attestation, and the GitHub release carries the
+`npm view @dozimple/abap-adt@2.2.2 dist.attestations` shows the attestation, and the GitHub release carries the
 tarball, its Sigstore bundle (`.sigstore.json`), the same bundle as in-toto provenance (`.intoto.jsonl`) and the
-SBOM. To check it: `gh attestation verify dozimple-abap-adt-2.2.0.tgz --repo <owner>/abap-adt-dozimple`.
+SBOM. To check it: `gh attestation verify dozimple-abap-adt-2.2.2.tgz --repo <owner>/abap-adt-dozimple`.
 
 ### Team mode over HTTP (identity per person)
 

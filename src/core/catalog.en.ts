@@ -28,7 +28,7 @@ export const TOOLS_EN: Record<string, string> = {
   api_release_state: "**Is this API released? What is its successor?** Release state of an SAP object (class, function module/BAPI, table, CDS…) by contract C0–C4 and its released successor, read from the system itself.",
   sap_notes: "**SAP notes in the system (SNOTE).** Whether a note is downloaded in this system, its implementation and processing status, version, component and title, per note or filtered by status/component; no SAP portal or S-user needed.",
   syntax_check: "**SAP syntax check.** SAP's real syntax check (not abaplint), also on code not saved yet.",
-  run_unit_tests: "**Run ABAP Unit.** Runs the ABAP Unit tests of a class or program (harmless and short only) and returns the result per method, with each failure in detail.",
+  run_unit_tests: "**Run ABAP Unit.** Runs the ABAP Unit tests of a class, function group or program (local test classes included) and returns the result per method, with each failure in detail.",
   search_objects: "**Search ABAP objects.** Searches repository objects by name (supports * wildcards).",
   get_source: "**Read ABAP source.** Reads the source of any object: program, include, class (and its includes), interface, function module (without knowing its group), CDS, table/structure, etc.",
   code_structure: "**Structure and references of an object (local analysis).** Parses the source locally with abaplint: classes with methods and visibility, interfaces, forms, tables read, functions, classes and includes used, metrics and unused private methods. Nothing runs on SAP.",
