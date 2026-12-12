@@ -1,6 +1,6 @@
 # Referencia de tools — abap-adt-doZimple
 
-Generado desde el código con `npm run docs`. 78 tools en 10 grupos y 3 flujos guiados.
+Generado desde el código con `npm run docs`. 80 tools en 10 grupos y 3 flujos guiados.
 Producto de [DoZimple](https://dozimple.cl).
 
 ## Índice
@@ -12,7 +12,7 @@ Producto de [DoZimple](https://dozimple.cl).
 - [Diagnóstico de incidentes](#diagnostico) — 8 tools: `dumps`, `diagnose_message`, `jobs`, `application_log`, `gateway_errors`, `abap_traces`, `sql_traces`, `system_messages`
 - [Depuración de solo lectura](#depuracion) — 5 tools: `debug_breakpoints`, `debug_listen`, `debug_variables`, `debug_step`, `debug_stop`
 - [Documentación SAP](#documentacion) — 7 tools: `abap_feature_matrix`, `docs_search`, `docs_fetch`, `clean_core_objects`, `clean_core_object`, `abap_lint`, `docs_community_search`
-- [Escritura controlada](#escritura) — 10 tools: `create_object`, `write_source`, `edit_source`, `push_sources`, `write_ddic_properties`, `revert_source`, `change_package`, `activate`, `write_text_elements`, `create_transport`
+- [Escritura controlada](#escritura) — 12 tools: `create_object`, `write_source`, `edit_source`, `push_sources`, `write_ddic_properties`, `revert_source`, `change_package`, `activate`, `write_text_elements`, `create_transport`, `add_transport_task`, `release_transport`
 - [DoZimple Transport Risk](#transport-risk) — 7 tools: `analyze_transport_risk`, `import_health`, `failure_ranking`, `change_audit`, `object_transport_history`, `remote_source`, `transport_source_check`
 - [Operación y crecimiento](#operacion) — 4 tools: `sap_systems`, `report_gap`, `close_gap`, `usage_stats`
 - [Flujos guiados](#flujos-guiados)
@@ -278,7 +278,7 @@ Salida estructurada (`structuredContent`, además del texto):
 
 ### `run_unit_tests` — Ejecutar ABAP Unit
 
-Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por método, con el detalle de cada fallo. Solo corre tests RISK LEVEL HARMLESS y DURATION SHORT. Si no hay clases de test lo dice: cero tests no es un éxito.
+Ejecuta los tests ABAP Unit de una clase, grupo de funciones o programa (clases de test locales incluidas) y devuelve el resultado por método con el detalle de cada fallo. Sin object_type se resuelve por nombre. Solo tests HARMLESS y SHORT. Si no hay clases de test lo dice: cero tests no es un éxito.
 
 | | |
 |---|---|
@@ -290,7 +290,7 @@ Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por 
 |---|---|---|---|
 | `system` | string |  | Sistema SAP configurado. Obligatorio si hay varios y ninguno por defecto. |
 | `object_name` * | string |  |  |
-| `object_type` | string | "CLAS" | Tipo corto: PROG, INCL, CLAS, INTF, FUGR, FUNC, DDLS, DDLX, DCLS, TABL, STRU, VIEW, DTEL, DOMA, TTYP, MSAG, XSLT, BDEF, SRVD, SRVB, ENHO. También vale el tipo ADT (p. ej. PROG/P). |
+| `object_type` | string |  | Tipo corto: PROG, INCL, CLAS, INTF, FUGR, FUNC, DDLS, DDLX, DCLS, TABL, STRU, VIEW, DTEL, DOMA, TTYP, MSAG, XSLT, BDEF, SRVD, SRVB, ENHO. También vale el tipo ADT (p. ej. PROG/P). Sin tipo se resuelve por nombre. |
 
 \* obligatorio
 
@@ -369,12 +369,12 @@ Salida estructurada (`structuredContent`, además del texto):
 | `original_system` | string |  |
 | `local` | boolean |  |
 | `locks` | lista de { order, description } | Órdenes con bloqueo CTS: cualquier cambio irá ahí |
-| `source` | nullable |  |
-| `summary` | nullable | Resumen local de la fuente (abaplint): qué hay y qué toca, sin la fuente |
+| `source` | object |  |
+| `summary` | object | Resumen local de la fuente (abaplint): qué hay y qué toca, sin la fuente |
 | `versions` | lista de { date, author, transport, title } |  |
-| `usages` | nullable |  |
-| `drift` | nullable |  |
-| `atc` | nullable |  |
+| `usages` | object |  |
+| `drift` | lista de { target, status, detail } |  |
+| `atc` | object |  |
 | `depth` | number |  |
 | `skipped` | lista de string | Secciones que no se pudieron leer, con el motivo |
 
@@ -509,7 +509,7 @@ Donde ADT no crea ni modifica diccionario (ECC / NW 7.50): valida una especifica
 | `table_types` | lista de { name, row_type, text } | [] |  |
 | `function_groups` | lista de { name, text } | [] |  |
 | `functions` | lista de { name, group, text, rfc, importing, exporting, tables } | [] |  |
-| `modify` | object | {} | Objetos que YA existen: solo se indica lo que cambia |
+| `modify` * | prefault |  | Objetos que YA existen: solo se indica lo que cambia |
 
 \* obligatorio
 
@@ -758,7 +758,7 @@ Filas de una tabla, vista o CDS, con columnas y filtro opcionales. Atajo de sql_
 
 ### `count_rows` — Contar filas
 
-Cuenta las filas de una tabla o vista, con condición opcional y agrupación opcional (p. ej. por año o por estado), sin traer datos. Úsala antes de sql_query o table_contents para saber el tamaño real de lo que vas a pedir. Misma política que sql_query: tablas vetadas y columnas personales en WHERE se bloquean.
+Cuenta las filas de una tabla o vista, con condición opcional y agrupación opcional (p. ej. por año o por estado), sin traer datos. Úsala antes de sql_query o table_contents para saber el tamaño real de lo que vas a pedir. Misma política que sql_query: tablas vetadas y columnas personales en WHERE o GROUP BY se bloquean.
 
 | | |
 |---|---|
@@ -899,7 +899,8 @@ Salida estructurada (`structuredContent`, además del texto):
 | `truncated` | boolean | true si el periodo tiene más dumps de los que se pudieron leer |
 | `group_by` | `error` \| `program` \| `error_program` \| `user` \| `day` |  |
 | `groups` | lista de { key, count, first, last, users, where } |  |
-| `dumps` | lista de { n, error, program, user } |  |
+| `dumps` | lista de { n, date, error, program, user, short_text } |  |
+| `text` | string | Con detail: el dump completo (análisis, conexión de origen, fuente, pila) |
 
 ### `diagnose_message` — Diagnosticar un mensaje
 
@@ -1336,7 +1337,7 @@ Sustituye fragmentos exactos de la fuente de un objeto sin reenviarla entera: ca
 
 ### `push_sources` — Guardar varias fuentes en una operación
 
-Guarda las fuentes completas de varios objetos existentes (hasta 20, includes de clase incluidos) en la misma orden con una sola vista previa consolidada (sintaxis y diff por objeto) y una sola confirmación; después los activa juntos. Lo que falle se dice por objeto y no se activa. Objetos nuevos: create_object.
+Varios objetos existentes (hasta 20) en la misma orden con una sola vista previa consolidada (sintaxis y diff por objeto), una sola confirmación y activación conjunta. Cada objeto lleva su fuente completa o sus ediciones (texto actual → nuevo, como edit_source). Lo que falle se dice y no se activa. Nuevos: create_object.
 
 | | |
 |---|---|
@@ -1346,7 +1347,7 @@ Guarda las fuentes completas de varios objetos existentes (hasta 20, includes de
 | Parámetro | Tipo | Por defecto | Descripción |
 |---|---|---|---|
 | `system` | string |  | Sistema SAP configurado. Obligatorio si hay varios y ninguno por defecto. |
-| `files` * | lista de { object_name, object_type, include, source } |  |  |
+| `files` * | lista de { object_name, object_type, include, source, edits } |  |  |
 | `transport` | string |  | Orden (o tarea) para todos. Obligatoria salvo objetos locales |
 | `activate` | boolean | true | Activar todos juntos al final |
 | `skip_syntax_check` | boolean | false |  |
@@ -1481,6 +1482,43 @@ Crea una orden workbench para el paquete de un objeto, ANTES de la primera edici
 | `object_type` | string |  | Tipo corto: PROG, INCL, CLAS, INTF, FUGR, FUNC, DDLS, DDLX, DCLS, TABL, STRU, VIEW, DTEL, DOMA, TTYP, MSAG, XSLT, BDEF, SRVD, SRVB, ENHO. También vale el tipo ADT (p. ej. PROG/P). |
 | `text` * | string |  | Texto de la orden (máx. 60, E07T-AS4TEXT) |
 | `transport_layer` | string |  |  |
+| `confirm_token` | string |  | Token de la vista previa. Sin él la tool no escribe: devuelve qué va a cambiar y el token, que se usa tras la conformidad del usuario (un solo uso, 10 min). |
+
+\* obligatorio
+
+### `add_transport_task` — Añadir tarea a una orden
+
+Añade a una orden abierta una tarea para un usuario (por defecto, el de la conexión), como «Añadir usuario» en SE09. Sirve para trabajar en la orden de otra persona sin crear una orden nueva. La vista previa muestra la orden y sus tareas, y avisa si ese usuario ya tiene una tarea abierta en ella. No libera nada.
+
+| | |
+|---|---|
+| **Acceso** | Escribe (solo DEV con `allowWrite`; nunca QAS/PRD) |
+| **Requiere** | endpoint ADT `/sap/bc/adt/cts/transports` |
+| **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia) |
+
+| Parámetro | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `system` | string |  | Sistema SAP configurado. Obligatorio si hay varios y ninguno por defecto. |
+| `transport` * | string |  | Orden (no tarea) a la que se añade la tarea |
+| `user` | string |  | Usuario SAP de la tarea (por defecto, el de la conexión) |
+| `confirm_token` | string |  | Token de la vista previa. Sin él la tool no escribe: devuelve qué va a cambiar y el token, que se usa tras la conformidad del usuario (un solo uso, 10 min). |
+
+\* obligatorio
+
+### `release_transport` — Liberar tarea u orden
+
+Libera una tarea u orden propia (workbench, customizing o transporte de copias), solo cuando la persona lo pide. La vista previa dice a qué cola va y qué lo impide: tareas sin liberar, orden ajena o un bloqueo del CTS de otra orden (R15). Nunca ignora bloqueos ni el ATC y no importa nada (eso es STMS). Antes, analyze_transport_risk.
+
+| | |
+|---|---|
+| **Acceso** | Escribe (solo DEV con `allowWrite`; nunca QAS/PRD) |
+| **Requiere** | endpoint ADT `/sap/bc/adt/cts/transports` |
+| **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia) |
+
+| Parámetro | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `system` | string |  | Sistema SAP configurado. Obligatorio si hay varios y ninguno por defecto. |
+| `transport` * | string |  | Tarea u orden a liberar (p. ej. DEVK900123) |
 | `confirm_token` | string |  | Token de la vista previa. Sin él la tool no escribe: devuelve qué va a cambiar y el token, que se usa tras la conformidad del usuario (un solo uso, 10 min). |
 
 \* obligatorio

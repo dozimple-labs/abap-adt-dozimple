@@ -149,13 +149,17 @@ export default defineTool({
     const origin = res.fromCache
       ? `resultado de ${runAge(res)}, objeto sin cambios desde entonces (refresh=true para ejecutar de nuevo)`
       : "ejecutado ahora";
-    if (!res.findings.length) return `ATC de ${res.scope} (variante ${res.variant}, ${origin}): no hay hallazgos${a.include_exempted ? "" : " sin excepción"}.`;
+    // La variante del sistema suele ser de seguridad (CHECKMAN_SECURITY en ECC): no sirve para S/4HANA ni para cuadrar con un informe.
+    const variantNote = a.variant
+      ? ""
+      : `\nEs la variante por defecto del sistema: para la preparación a S/4HANA o para comparar con un informe, pasa la misma variante en variant (p. ej. una S4HANA_READINESS_*).`;
+    if (!res.findings.length) return `ATC de ${res.scope} (variante ${res.variant}, ${origin}): no hay hallazgos${a.include_exempted ? "" : " sin excepción"}.${variantNote}`;
 
     const lines = shown.map(
       (f) => `${String(f.n).padStart(3)}. P${f.priority} ${f.objectName} L${f.line}  [${f.checkTitle}] ${decode(f.messageTitle)}${f.exempted ? " (con excepción)" : ""}`,
     );
     return (
-      `ATC de ${res.scope} · variante ${res.variant} · ${origin} · ${stats}${capped}\n` +
+      `ATC de ${res.scope} · variante ${res.variant} · ${origin} · ${stats}${capped}${variantNote}\n` +
       `${a.priorities ? `Filtrado a P${a.priorities.join("/P")}: ${shown.length}\n` : ""}\n${lines.join("\n")}\n\n` +
       `Siguiente: run_atc(object_name, explain=N) para la documentación del check; atc_quickfix(object_name, finding=N) para ver correcciones.`
     );

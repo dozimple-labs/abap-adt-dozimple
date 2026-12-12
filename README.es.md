@@ -62,7 +62,7 @@ El agente elige las tools, las encadena y responde con evidencia. Cada respuesta
 | [Diagnóstico de incidentes](#g-diagnostico) | Reunir en una conversación lo que antes exigía ST22, SM37, SLG1 y /IWFND/ERROR_LOG. | 8 |
 | [Depuración de solo lectura](#g-depuracion) | Ver dónde se para un programa y qué valores tiene, sin cambiar nada y solo en desarrollo. | 5 |
 | [Documentación SAP](#g-documentacion) | Responder con la documentación oficial y comprobar qué sintaxis existe en cada release. | 7 |
-| [Escritura controlada](#g-escritura) | Guardar cambios solo en desarrollo, en la orden correcta y con la sintaxis verificada antes. | 10 |
+| [Escritura controlada](#g-escritura) | Guardar cambios solo en desarrollo, en la orden correcta y con la sintaxis verificada antes. | 12 |
 | [DoZimple Transport Risk](#g-transport-risk) | Decidir si un pase entero puede ir a calidad o productivo, con el porqué en lenguaje de negocio. | 7 |
 | [Operación y crecimiento](#g-operacion) | Ver qué funciona en cada sistema y decidir con datos cuál es la siguiente tool. | 4 |
 <!-- groups:end -->
@@ -126,7 +126,7 @@ la **[referencia completa](docs/TOOLS.md)**.
 | [`api_release_state`](docs/TOOLS.md#calidad) | **¿Está liberada esta API? ¿Cuál es su sucesor?** Estado de liberación de un objeto SAP (clase, FM/BAPI, tabla, CDS…) por contrato C0–C4 y su sucesor liberado, leído del propio sistema. | lectura |
 | [`sap_notes`](docs/TOOLS.md#calidad) | **Notas SAP en el sistema (SNOTE).** Estado de notas SAP en el sistema, como en SNOTE: descargada, implementación (completa, incompleta, versión anterior, implementable, obsoleta, no implementable), tratamiento, versión, componente y título. | lectura |
 | [`syntax_check`](docs/TOOLS.md#calidad) | **Chequeo de sintaxis SAP.** Chequeo de sintaxis real de SAP (no abaplint). | lectura |
-| [`run_unit_tests`](docs/TOOLS.md#calidad) | **Ejecutar ABAP Unit.** Ejecuta los tests ABAP Unit de una clase o programa y devuelve el resultado por método, con el detalle de cada fallo. | ejecuta (DEV) |
+| [`run_unit_tests`](docs/TOOLS.md#calidad) | **Ejecutar ABAP Unit.** Ejecuta los tests ABAP Unit de una clase, grupo de funciones o programa (clases de test locales incluidas) y devuelve el resultado por método con el detalle de cada fallo. | ejecuta (DEV) |
 
 <a id="g-exploracion"></a>
 ### Exploración del repositorio
@@ -223,13 +223,15 @@ la **[referencia completa](docs/TOOLS.md)**.
 | [`create_object`](docs/TOOLS.md#escritura) | **Crear objeto ABAP.** Crea un objeto nuevo en desarrollo: programa, include, clase, interfaz, grupo o módulo de función, CDS y, en S/4 o NW ≥ 7.51, diccionario (tabla, estructura, tipo tabla, elemento de datos, dominio) y RAP (DDLX, SRVD, SRVB, BDEF). | escribe (DEV autorizado) |
 | [`write_source`](docs/TOOLS.md#escritura) | **Guardar fuente en SAP.** Sustituye la fuente COMPLETA de un objeto existente (o un include de clase) en la orden indicada. | escribe (DEV autorizado) |
 | [`edit_source`](docs/TOOLS.md#escritura) | **Editar un fragmento de la fuente.** Sustituye fragmentos exactos de la fuente de un objeto sin reenviarla entera: cada edición es el texto actual y el que lo reemplaza. | escribe (DEV autorizado) |
-| [`push_sources`](docs/TOOLS.md#escritura) | **Guardar varias fuentes en una operación.** Guarda las fuentes completas de varios objetos existentes (hasta 20, includes de clase incluidos) en la misma orden con una sola vista previa consolidada (sintaxis y diff por objeto) y una sola confirmación; después los activa juntos. | escribe (DEV autorizado) |
+| [`push_sources`](docs/TOOLS.md#escritura) | **Guardar varias fuentes en una operación.** Varios objetos existentes (hasta 20) en la misma orden con una sola vista previa consolidada (sintaxis y diff por objeto), una sola confirmación y activación conjunta. | escribe (DEV autorizado) |
 | [`write_ddic_properties`](docs/TOOLS.md#escritura) | **Escribir propiedades de un dominio o elemento de datos.** Cambia las propiedades de un dominio (tipo, longitud, salida, valores fijos) o de un elemento de datos (dominio o tipo predefinido, etiquetas, ayuda de búsqueda) existente, por ADT en S/4 o NW ≥ 7.51. | escribe (DEV autorizado) |
 | [`revert_source`](docs/TOOLS.md#escritura) | **Volver a una versión anterior.** Deshace un cambio escribiendo de nuevo una versión anterior del objeto: la última activa (para limpiar un borrador inactivo tras un write_source cuya activación falló), la anterior a la activa, o una concreta del historial de object_versions. | escribe (DEV autorizado) |
 | [`change_package`](docs/TOOLS.md#escritura) | **Cambiar el paquete de un objeto.** Cambia de paquete un objeto existente (programa, clase, interfaz, grupo de funciones, CDS, diccionario) y lo registra en la orden indicada; sirve para sacar de $TMP algo que nació como prueba. | escribe (DEV autorizado) |
 | [`activate`](docs/TOOLS.md#escritura) | **Activar objetos.** Activa un objeto, una lista o todos los inactivos del usuario (opcionalmente de una orden) y devuelve los mensajes de SAP tal cual (errores con línea, avisos, inactivos). | escribe (DEV autorizado) |
 | [`write_text_elements`](docs/TOOLS.md#escritura) | **Crear o cambiar símbolos de texto.** Añade o modifica símbolos de texto (o textos de selección) de un programa/clase/grupo, fusionando con los existentes: no borra los que no se mencionan. | escribe (DEV autorizado) |
 | [`create_transport`](docs/TOOLS.md#escritura) | **Crear orden de transporte.** Crea una orden workbench para el paquete de un objeto, ANTES de la primera edición, para que el cambio caiga en la orden del ticket y no en una tarea reutilizada. | escribe (DEV autorizado) |
+| [`add_transport_task`](docs/TOOLS.md#escritura) | **Añadir tarea a una orden.** Añade a una orden abierta una tarea para un usuario (por defecto, el de la conexión), como «Añadir usuario» en SE09. | escribe (DEV autorizado) |
+| [`release_transport`](docs/TOOLS.md#escritura) | **Liberar tarea u orden.** Libera una tarea u orden propia (workbench, customizing o transporte de copias), solo cuando la persona lo pide. | escribe (DEV autorizado) |
 
 <a id="g-transport-risk"></a>
 ### DoZimple Transport Risk
@@ -348,7 +350,7 @@ Modelo de amenazas con STRIDE y OWASP Top 10 para aplicaciones LLM: **[docs/THRE
 ### Inicio rápido
 
 ```sh
-npm install -g --ignore-scripts @dozimple/abap-adt@2.0.3
+npm install -g --ignore-scripts @dozimple/abap-adt@2.2.2
 abap-adt-dozimple init --client claude-code      # o claude-desktop · kiro · cursor · vscode
 ```
 
@@ -363,7 +365,7 @@ las opciones. Paso a paso, lo mismo es:
 Con la versión exacta y sin scripts de instalación, igual que las dependencias del propio proyecto:
 
 ```sh
-npm install -g --ignore-scripts @dozimple/abap-adt@2.0.3
+npm install -g --ignore-scripts @dozimple/abap-adt@2.2.2
 PKG="$(npm root -g)/@dozimple/abap-adt"
 mkdir -p ~/.config/abap-adt-dozimple && chmod 700 ~/.config/abap-adt-dozimple
 cp "$PKG/config/systems.example.json" ~/.config/abap-adt-dozimple/systems.json   # sistemas, roles y permisos
@@ -379,9 +381,9 @@ Registro en el cliente MCP:
 ```
 
 Cada versión se publica desde el CI con [procedencia de npm](https://docs.npmjs.com/generating-provenance-statements):
-`npm view @dozimple/abap-adt@2.0.3 dist.attestations` muestra la atestación, y la release de GitHub incluye el
+`npm view @dozimple/abap-adt@2.2.2 dist.attestations` muestra la atestación, y la release de GitHub incluye el
 paquete, su bundle de Sigstore (`.sigstore.json`), el mismo bundle como procedencia in-toto (`.intoto.jsonl`)
-y el SBOM. Para comprobarlo: `gh attestation verify dozimple-abap-adt-2.0.3.tgz --repo <owner>/abap-adt-dozimple`.
+y el SBOM. Para comprobarlo: `gh attestation verify dozimple-abap-adt-2.2.2.tgz --repo <owner>/abap-adt-dozimple`.
 
 ### Modo de equipo por HTTP (identidad por persona)
 
@@ -433,7 +435,7 @@ abap-adt-doZimple se construye sobre el trabajo de otros, y lo reconoce: cada to
 <!-- credits:start -->
 | Proyecto | Autor / titular | Licencia | Tipo | Usado en |
 |---|---|---|---|---|
-| [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) | Marcello Urbani | MIT | dependencia | todas (núcleo), `transport_diff`, `transport_contents`, `my_transports`, `inactive_objects`, `edit_preflight` y 40 más |
+| [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) | Marcello Urbani | MIT | dependencia | todas (núcleo), `transport_diff`, `transport_contents`, `my_transports`, `inactive_objects`, `edit_preflight` y 42 más |
 | [Model Context Protocol TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) | Model Context Protocol | MIT | dependencia | todas (núcleo) |
 | [mcp-sap-docs](https://github.com/marianfoo/mcp-sap-docs) | Marian Zeis (marianfoo) | Apache-2.0 | dependencia | `abap_feature_matrix`, `docs_search`, `docs_fetch`, `clean_core_objects`, `clean_core_object`, `abap_lint` y 1 más |
 | [abaplint](https://github.com/abaplint/abaplint) | Lars Hvam y contribuidores | MIT | dependencia | `code_structure`, `package_dependencies`, `unused_methods`, `abap_lint` |
