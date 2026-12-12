@@ -22,6 +22,11 @@ const SystemSchema = z.object({
   role: z.enum(["DEV", "QAS", "PRD"]),
   /** Solo tiene efecto si role es DEV: QAS y PRD nunca se escriben. */
   allowWrite: z.boolean().default(false),
+  /**
+   * Paquetes donde se puede crear o modificar; admite * como comodín (ZDEMO*). Sin definir, todos; lista vacía, ninguno.
+   * No limita la lectura.
+   */
+  writePackages: z.array(z.string().regex(/^[A-Za-z0-9_$\/*]+$/, "writePackages: nombre de paquete, con * como comodín")).optional(),
   /** Módulos de cliente habilitados en este sistema, p. ej. "dz-transport-risk". */
   modules: z.array(z.string()).default([]),
   /** SIDs de calidad y productivo con los que comparar versiones antes de editar (necesita dz-transport-risk). */
@@ -80,7 +85,7 @@ const ToolListSchema = z.array(z.string().min(1));
 const ConfigSchema = z.object({
   defaultSystem: z.string().optional(),
   systems: z.array(SystemSchema).min(1),
-  sidecars: z.record(SidecarSchema).default({}),
+  sidecars: z.record(z.string(), SidecarSchema).prefault({}),
   /** Exposición selectiva: `only` deja solo lo listado, `except` quita lo listado. ABAP_DZ_TOOLS (coma) es otro `only`. */
   tools: z
     .object({
@@ -88,8 +93,10 @@ const ConfigSchema = z.object({
       except: ToolListSchema.default([]),
       /** core: publica las de uso diario y carga el resto con load_tools; expert: todas desde el arranque. ABAP_DZ_PROFILE lo cambia. */
       profile: z.enum(["core", "expert"]).default("core"),
+      /** Minutos que vale un token de confirmación (vista previa → escritura). Por defecto 20; tope 60. */
+      confirmMinutes: z.number().int().min(1).max(60).default(20),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export type SystemConfig = z.infer<typeof SystemSchema>;
