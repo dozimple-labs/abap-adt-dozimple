@@ -5,7 +5,7 @@ import { defineTool } from "../../core/tool.js";
 
 /**
  * Cuántas filas hay antes de pedirlas: evita traer 200 filas para descubrir que son 3 millones, y en productivo el
- * recuento no expone datos. Pasa por la misma política que sql_query (tablas vetadas, columnas personales en WHERE).
+ * recuento no expone datos. Pasa por la misma política que sql_query (tablas vetadas, columnas personales en WHERE o GROUP BY).
  */
 const NAME_RE = /^(\/[A-Z0-9_]+\/)?[A-Z0-9_]{1,30}$/;
 
@@ -23,7 +23,7 @@ export default defineTool({
   description:
     "Cuenta las filas de una tabla o vista, con condición opcional y agrupación opcional (p. ej. por año o por " +
     "estado), sin traer datos. Úsala antes de sql_query o table_contents para saber el tamaño real de lo que vas a " +
-    "pedir. Misma política que sql_query: tablas vetadas y columnas personales en WHERE se bloquean.",
+    "pedir. Misma política que sql_query: tablas vetadas y columnas personales en WHERE o GROUP BY se bloquean.",
   access: "read",
   input: {
     table: z.string().min(1).max(30).transform((s) => s.trim().toUpperCase()),
