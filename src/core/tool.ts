@@ -9,7 +9,7 @@ import type { Sidecar, SidecarPool } from "./sidecar.js";
 /**
  * Qué hace la tool contra SAP. Decide dónde se permite:
  * - read:  cualquier sistema.
- * - exec:  ejecuta código (ABAP Unit…): solo sistemas DEV.
+ * - exec:  ejecuta código (ABAP Unit…): solo sistemas DEV; el depurador, también un QAS con allowDebug.
  * - write: modifica el repositorio: solo DEV con allowWrite.
  * - local: no toca SAP (estadísticas, registro de huecos…).
  */
