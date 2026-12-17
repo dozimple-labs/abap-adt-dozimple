@@ -70,6 +70,8 @@ export interface ToolDef<S extends ZodRawShape = ZodRawShape> {
   /** Qué hace y CUÁNDO usarla. Es lo que lee el modelo para elegir. */
   description: string;
   access: Access;
+  /** Tool del depurador de solo lectura: además de DEV, corre en un QAS con allowDebug. */
+  debug?: boolean;
   input: S;
   requires?: {
     /** Colecciones ADT que deben existir en el discovery del sistema. */

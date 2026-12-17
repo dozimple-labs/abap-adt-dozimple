@@ -132,7 +132,7 @@ export const GROUPS: Group[] = [
   {
     id: "depuracion",
     title: "Depuración de solo lectura",
-    pitch: "Ver dónde se para un programa y qué valores tiene, sin cambiar nada y solo en desarrollo.",
+    pitch: "Ver dónde se para un programa y qué valores tiene, sin cambiar nada; en desarrollo o en un sistema de calidad con allowDebug.",
     tools: [
       { name: "debug_breakpoints", credits: ["abapAdtApi", "abapFs", "vsp"] },
       { name: "debug_listen", credits: ["abapAdtApi", "abapFs", "vsp"] },
