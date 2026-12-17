@@ -23,6 +23,12 @@ const SystemSchema = z.object({
   /** Solo tiene efecto si role es DEV: QAS y PRD nunca se escriben. */
   allowWrite: z.boolean().default(false),
   /**
+   * Depurador de solo lectura (puntos de parada externos y lectura de variables) en un sistema de calidad, aunque
+   * tenga datos productivos: las variables personales salen enmascaradas. Solo se admite con role QAS; en DEV no
+   * hace falta y en PRD se rechaza al cargar la configuración.
+   */
+  allowDebug: z.boolean().default(false),
+  /**
    * Paquetes donde se puede crear o modificar; admite * como comodín (ZDEMO*). Sin definir, todos; lista vacía, ninguno.
    * No limita la lectura.
    */
@@ -121,6 +127,9 @@ export function parseConfig(raw: unknown): Config {
     // Sin verificar TLS, quien intercepte la red recibe usuario y contraseña (Basic): nunca en calidad ni productivo.
     if (s.allowSelfSigned && s.role !== "DEV") {
       throw new Error(`${s.id}: allowSelfSigned solo se admite en sistemas DEV. Para ${s.role} usa caFile con el certificado de su CA.`);
+    }
+    if (s.allowDebug && s.role !== "QAS") {
+      throw new Error(`${s.id}: allowDebug solo se admite en sistemas QAS. En DEV el depurador ya está disponible y en PRD nunca se depura.`);
     }
   }
   if (cfg.defaultSystem && !ids.has(cfg.defaultSystem.toUpperCase())) {
@@ -226,6 +235,11 @@ export function assertPrivateFileWindows(path: string, run = (): string =>
         `Déjalo solo para tu usuario: icacls "${path}" /inheritance:r /grant:r "%USERNAME%":F`,
     );
   }
+}
+
+/** Dónde corre el depurador: desarrollo, o un sistema de calidad con allowDebug. */
+export function canDebug(s: SystemConfig): boolean {
+  return s.role === "DEV" || (s.role === "QAS" && s.allowDebug);
 }
 
 /** Escritura efectiva: hace falta allowWrite y ser un sistema de desarrollo. */

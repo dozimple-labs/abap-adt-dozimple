@@ -9,7 +9,7 @@ import type { Sidecar, SidecarPool } from "./sidecar.js";
 /**
  * Qué hace la tool contra SAP. Decide dónde se permite:
  * - read:  cualquier sistema.
- * - exec:  ejecuta código (ABAP Unit…): solo sistemas DEV.
+ * - exec:  ejecuta código (ABAP Unit…): solo sistemas DEV; el depurador, también un QAS con allowDebug.
  * - write: modifica el repositorio: solo DEV con allowWrite.
  * - local: no toca SAP (estadísticas, registro de huecos…).
  */
@@ -70,6 +70,8 @@ export interface ToolDef<S extends ZodRawShape = ZodRawShape> {
   /** Qué hace y CUÁNDO usarla. Es lo que lee el modelo para elegir. */
   description: string;
   access: Access;
+  /** Tool del depurador de solo lectura: además de DEV, corre en un QAS con allowDebug. */
+  debug?: boolean;
   input: S;
   requires?: {
     /** Colecciones ADT que deben existir en el discovery del sistema. */
