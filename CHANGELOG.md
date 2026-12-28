@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [Unreleased]
 
 ### Cambiado
+- **Listo para el Registro oficial de MCP.** `package.json` lleva `mcpName` (`io.github.dozimple-labs/abap-adt-dozimple`), que el registro usa para comprobar que el paquete de npm es nuestro, y la descripción de `server.json` baja a 89 caracteres (el máximo es 100); suma `title` y variables de entorno en inglés. El test de `server.json` comprueba ambas cosas. La publicación en el registro se hace después de la próxima versión en npm.
 - **`run_atc` sin `variant` avisa que usa la variante por defecto del sistema.** La salida lo dice y sugiere pasar la misma variante explícita (p. ej. una `S4HANA_READINESS_*`) para la preparación a S/4HANA o para comparar con un informe. Sin llamadas extra a SAP; la caché de resultados no cambia.
 
 ### Corregido

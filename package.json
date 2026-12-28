@@ -1,5 +1,6 @@
 {
   "name": "@dozimple/abap-adt",
+  "mcpName": "io.github.dozimple-labs/abap-adt-dozimple",
   "version": "2.2.2",
   "description": "DoZimple MCP server for SAP ABAP: multi-system, secure by design — code review, ATC, diagnosis and documentation for ECC and S/4HANA",
   "keywords": [

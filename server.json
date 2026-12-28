@@ -1,7 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.dozimple-labs/abap-adt-dozimple",
-  "description": "SAP ABAP MCP server for ECC and S/4HANA: multi-system, read-only by default, governed writes, transport risk, data policy",
+  "title": "DoZimple ABAP ADT",
+  "description": "SAP ABAP MCP for ECC and S/4HANA: multi-system, read-only by default, governed DEV writes",
   "websiteUrl": "https://dozimple.cl",
   "repository": {
     "url": "https://github.com/dozimple-labs/abap-adt-dozimple",
@@ -15,10 +16,22 @@
       "identifier": "@dozimple/abap-adt",
       "version": "2.2.2",
       "runtimeHint": "npx",
-      "transport": { "type": "stdio" },
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
-        { "name": "ABAP_DZ_CONFIG", "description": "Ruta de systems.json (por defecto ~/.config/abap-adt-dozimple/systems.json)", "isRequired": false, "isSecret": false },
-        { "name": "ABAP_DZ_PROFILE", "description": "core (por defecto) o expert", "isRequired": false, "isSecret": false }
+        {
+          "name": "ABAP_DZ_CONFIG",
+          "description": "Path to systems.json (default ~/.config/abap-adt-dozimple/systems.json)",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "ABAP_DZ_PROFILE",
+          "description": "Tool profile: core (default) or expert",
+          "isRequired": false,
+          "isSecret": false
+        }
       ]
     }
   ]
