@@ -10,4 +10,8 @@ describe("server.json", () => {
     expect(srv.packages[0]).toMatchObject({ registryType: "npm", identifier: pkg.name, version: pkg.version, transport: { type: "stdio" } });
     expect(srv.name).toBe("io.github.dozimple-labs/abap-adt-dozimple");
   });
+  it("el registro puede verificar el paquete npm: mcpName igual al nombre y descripción de hasta 100 caracteres", () => {
+    expect(pkg.mcpName).toBe(srv.name);
+    expect(srv.description.length).toBeLessThanOrEqual(100);
+  });
 });
