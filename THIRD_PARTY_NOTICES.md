@@ -5,7 +5,7 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | Paquete | Versión | Licencia |
 |---|---|---|
 | @abaplint/core | 2.120.81 | MIT |
-| @hono/node-server | 2.1.1 | MIT |
+| @hono/node-server | 2.1.11 | MIT |
 | @modelcontextprotocol/sdk | 1.32.1 | MIT |
 | @nodable/entities | 3.0.0 | MIT |
 | @scarf/scarf | 1.4.0 | Apache-2.0 |
@@ -16,7 +16,7 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | ajv-formats | 3.0.1 | MIT |
 | anynum | 1.0.1 | MIT |
 | asynckit | 0.4.0 | MIT |
-| axios | 1.20.0 | MIT |
+| axios | 1.23.0 | MIT |
 | body-parser | 2.3.0 | MIT |
 | bytes | 3.1.2 | MIT |
 | call-bind-apply-helpers | 1.0.2 | MIT |
@@ -62,7 +62,7 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | has-symbols | 1.1.0 | MIT |
 | has-tostringtag | 1.0.2 | MIT |
 | hasown | 2.0.4 | MIT |
-| hono | 4.13.7 | MIT |
+| hono | 4.13.28 | MIT |
 | html-entities | 2.6.0 | MIT |
 | http-errors | 2.0.1 | MIT |
 | https-proxy-agent | 5.0.1 | MIT |

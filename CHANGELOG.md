@@ -8,6 +8,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - **Listo para el Registro oficial de MCP.** `package.json` lleva `mcpName` (`io.github.dozimple-labs/abap-adt-dozimple`), que el registro usa para comprobar que el paquete de npm es nuestro, y la descripción de `server.json` baja a 89 caracteres (el máximo es 100); suma `title` y variables de entorno en inglés. El test de `server.json` comprueba ambas cosas. La publicación en el registro se hace después de la próxima versión en npm.
 - **`run_atc` sin `variant` avisa que usa la variante por defecto del sistema.** La salida lo dice y sugiere pasar la misma variante explícita (p. ej. una `S4HANA_READINESS_*`) para la preparación a S/4HANA o para comparar con un informe. Sin llamadas extra a SAP; la caché de resultados no cambia.
 
+### Seguridad
+- **axios (1.20.0 a 1.23.0):** corrige dos avisos altos (GHSA-6746-99mh-37fc, excepción por contaminación de prototipo al limpiar la señal de fetch, y GHSA-26pv-57r2-4g6r, `allowAbsoluteUrls` que se puede saltar). El MCP la usa para hablar con ADT.
+- **hono (4.13.23 a 4.13.28):** corrige un aviso bajo de los adaptadores de AWS Lambda, que el MCP no usa; llega por @modelcontextprotocol/sdk.
+
 ### Corregido
 - **`run_unit_tests` ya no supone `CLAS`.** Sin `object_type` resuelve el objeto por nombre, así que un grupo de funciones o un programa con clases de test locales funciona; antes daba «No existe CLAS …». Con `object_type` explícito no cambia nada.
 
