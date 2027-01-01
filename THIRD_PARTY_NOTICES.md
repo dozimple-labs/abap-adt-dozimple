@@ -16,7 +16,7 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | ajv-formats | 3.0.1 | MIT |
 | anynum | 1.0.1 | MIT |
 | asynckit | 0.4.0 | MIT |
-| axios | 1.20.0 | MIT |
+| axios | 1.22.0 | MIT |
 | body-parser | 2.3.0 | MIT |
 | bytes | 3.1.2 | MIT |
 | call-bind-apply-helpers | 1.0.2 | MIT |
@@ -50,7 +50,7 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | fast-xml-builder | 1.3.1 | MIT |
 | fast-xml-parser | 5.11.1 | MIT |
 | finalhandler | 2.1.1 | MIT |
-| follow-redirects | 1.16.0 | MIT |
+| follow-redirects | 1.16.2 | MIT |
 | form-data | 4.0.6 | MIT |
 | forwarded | 0.2.0 | MIT |
 | fp-ts | 2.16.11 | MIT |
@@ -62,7 +62,7 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | has-symbols | 1.1.0 | MIT |
 | has-tostringtag | 1.0.2 | MIT |
 | hasown | 2.0.4 | MIT |
-| hono | 4.13.7 | MIT |
+| hono | 4.13.28 | MIT |
 | html-entities | 2.6.0 | MIT |
 | http-errors | 2.0.1 | MIT |
 | https-proxy-agent | 5.0.1 | MIT |
@@ -98,7 +98,6 @@ abap-adt-doZimple (© DoZimple, https://dozimple.cl) usa en producción los sigu
 | path-to-regexp | 8.4.2 | MIT |
 | pkce-challenge | 5.0.1 | MIT |
 | proxy-addr | 2.0.8 | MIT |
-| proxy-from-env | 2.1.0 | MIT |
 | qs | 6.16.0 | BSD-3-Clause |
 | range-parser | 1.3.0 | MIT |
 | raw-body | 3.0.2 | MIT |
