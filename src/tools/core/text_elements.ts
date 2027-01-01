@@ -25,6 +25,15 @@ async function mergeTexts(c: ADTClient, obj: ResolvedObject, category: Category,
   return { current, merged };
 }
 
+/**
+ * Los textos son del grupo de funciones, no del módulo: la ruta de textos de un FUGR/FF apuntaría al grupo que se
+ * llame igual que el módulo, que puede ser otro objeto y de otro paquete que el comprobado. No se escribe por ahí.
+ */
+function assertNotFunctionModule(obj: ResolvedObject): void {
+  if (!obj.type.toUpperCase().startsWith("FUGR/FF")) return;
+  throw new ToolError("INPUT", `${obj.name} es un módulo de función: los textos pertenecen a su grupo de funciones.`, `Indica el grupo con object_type="FUGR".`);
+}
+
 /** Huella del conjunto de textos tal como está en SAP (orden estable), para comparar vista previa y escritura. */
 const textsState = (ts: TextElement[]) =>
   stateOf(JSON.stringify(ts.map((t) => [t.id.toUpperCase(), t.text, t.maxLength ?? null]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))));
@@ -70,6 +79,7 @@ const write = defineTool({
     const requested = transport ? assertTrkorr(transport) : undefined;
     const c = await sap.adt();
     const obj = await resolveObject(c, object_name, object_type);
+    assertNotFunctionModule(obj);
     assertPackageAllowed(system, obj.packageName, obj.name);
     const { current, merged } = await mergeTexts(c, obj, category, elements);
     const before = new Map(current.map((t) => [t.id.toUpperCase(), t]));
@@ -94,6 +104,7 @@ const write = defineTool({
     const requested = transport ? assertTrkorr(transport) : undefined;
     const c = await sap.adt();
     const obj = await resolveObject(c, object_name, object_type);
+    assertNotFunctionModule(obj);
     assertPackageAllowed(system, obj.packageName, obj.name);
     const url = textElementsUrl(obj.type, obj.name);
     const { merged } = await mergeTexts(c, obj, category, elements);

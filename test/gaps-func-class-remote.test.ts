@@ -10,6 +10,7 @@ describe("módulo de función que la búsqueda de SAP no devuelve", () => {
       searchObject: async () => [],
       runQuery: async (sql: string) => {
         if (fail) throw new Error("sin vista previa de datos");
+        if (/FROM tadir/.test(sql)) return { columns: [], values: [] };
         expect(sql).toBe("SELECT area FROM enlfdir WHERE funcname = 'ZDEMO_FM_NEW'");
         return { columns: [], values: area ? [{ AREA: area }] : [] };
       },

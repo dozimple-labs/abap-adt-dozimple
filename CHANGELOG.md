@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - **`run_atc` sin `variant` avisa que usa la variante por defecto del sistema.** La salida lo dice y sugiere pasar la misma variante explícita (p. ej. una `S4HANA_READINESS_*`) para la preparación a S/4HANA o para comparar con un informe. Sin llamadas extra a SAP; la caché de resultados no cambia.
 
 ### Corregido
+- **Módulo de función nuevo y sin activar con `writePackages`.** En NW 7.50 la búsqueda de SAP no devuelve un módulo recién creado; se localizaba por el directorio de funciones pero sin paquete, y `write_source`, `edit_source` y `activate` lo rechazaban con «no se pudo saber el paquete» aunque su grupo estuviera en un paquete permitido. Ahora el paquete se lee del grupo (TADIR `R3TR FUGR`). Si TADIR no da una sola entrada con paquete, se sigue sin escribir.
+- **`write_text_elements` rechaza un módulo de función.** Los textos son del grupo: la ruta de textos de un módulo apuntaba al grupo que se llamara igual, que puede ser otro objeto. Ahora pide indicar el grupo (`object_type="FUGR"`).
 - **`run_unit_tests` ya no supone `CLAS`.** Sin `object_type` resuelve el objeto por nombre, así que un grupo de funciones o un programa con clases de test locales funciona; antes daba «No existe CLAS …». Con `object_type` explícito no cambia nada.
 
 ## [2.2.2] - 2026-12-05
