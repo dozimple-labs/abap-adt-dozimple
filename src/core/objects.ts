@@ -134,6 +134,10 @@ export async function resolveObject(c: ADTClient, name: string, type?: string): 
 /**
  * quickSearch no devuelve un módulo de función recién creado y aún inactivo (NW 7.50): se busca su grupo en el
  * directorio de funciones (ENLFDIR) y se construye la URI, que es fija: grupo + módulo.
+ *
+ * El paquete es el del grupo: un módulo no tiene entrada propia en TADIR, manda R3TR FUGR <grupo>. Sin paquete,
+ * writePackages rechazaba toda escritura sobre el módulo nuevo. Si TADIR no da una sola entrada con paquete, el
+ * objeto se devuelve sin paquete y la política sigue sin dejar escribir: aquí nunca se supone uno.
  */
 async function functionModuleByDirectory(c: ADTClient, name: string): Promise<ResolvedObject | undefined> {
   if (!/^(\/[A-Z0-9_]+\/)?[A-Z0-9_]+$/.test(name)) return undefined;
@@ -147,7 +151,20 @@ async function functionModuleByDirectory(c: ADTClient, name: string): Promise<Re
   if (!area) return undefined;
   const seg = (n: string) => encodeURIComponent(n.toLowerCase());
   addNote(`la búsqueda de SAP no devuelve ${name} (módulo nuevo o sin activar); se localizó por el directorio de funciones en el grupo ${area}.`);
-  return { name, type: "FUGR/FF", uri: `/sap/bc/adt/functions/groups/${seg(area)}/fmodules/${seg(name)}` };
+  return { name, type: "FUGR/FF", uri: `/sap/bc/adt/functions/groups/${seg(area)}/fmodules/${seg(name)}`, packageName: await functionGroupPackage(c, area) };
+}
+
+/** Paquete de un grupo de funciones según TADIR; undefined si no hay exactamente una entrada con paquete. */
+async function functionGroupPackage(c: ADTClient, group: string): Promise<string | undefined> {
+  try {
+    const r = await c.runQuery(`SELECT obj_name, devclass FROM tadir WHERE pgmid = 'R3TR' AND object = 'FUGR' AND obj_name = ${sqlLiteral(group)}`, 2, true);
+    const rows = r.values as Record<string, unknown>[];
+    if (rows.length !== 1 || String(rows[0].OBJ_NAME ?? "").trim().toUpperCase() !== group.toUpperCase()) return undefined;
+    const devclass = rows[0].DEVCLASS;
+    return typeof devclass === "string" ? devclass.trim() || undefined : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export const CLASS_INCLUDES = ["main", "definitions", "implementations", "macros", "testclasses"] as const;
