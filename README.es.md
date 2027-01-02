@@ -60,7 +60,7 @@ El agente elige las tools, las encadena y responde con evidencia. Cada respuesta
 | [Exploración del repositorio](#g-exploracion) | Leer y entender cualquier objeto ABAP y sus relaciones, en ECC y en S/4HANA. | 17 |
 | [Consulta de datos](#g-datos) | Preguntar a las tablas con ABAP SQL, de solo lectura y sin tocar material de credenciales. | 8 |
 | [Diagnóstico de incidentes](#g-diagnostico) | Reunir en una conversación lo que antes exigía ST22, SM37, SLG1 y /IWFND/ERROR_LOG. | 8 |
-| [Depuración de solo lectura](#g-depuracion) | Ver dónde se para un programa y qué valores tiene, sin cambiar nada y solo en desarrollo. | 5 |
+| [Depuración de solo lectura](#g-depuracion) | Ver dónde se para un programa y qué valores tiene, sin cambiar nada; en desarrollo o en un sistema de calidad con allowDebug. | 5 |
 | [Documentación SAP](#g-documentacion) | Responder con la documentación oficial y comprobar qué sintaxis existe en cada release. | 7 |
 | [Escritura controlada](#g-escritura) | Guardar cambios solo en desarrollo, en la orden correcta y con la sintaxis verificada antes. | 12 |
 | [DoZimple Transport Risk](#g-transport-risk) | Decidir si un pase entero puede ir a calidad o productivo, con el porqué en lenguaje de negocio. | 7 |
@@ -188,15 +188,15 @@ la **[referencia completa](docs/TOOLS.md)**.
 <a id="g-depuracion"></a>
 ### Depuración de solo lectura
 
-*Ver dónde se para un programa y qué valores tiene, sin cambiar nada y solo en desarrollo.*
+*Ver dónde se para un programa y qué valores tiene, sin cambiar nada; en desarrollo o en un sistema de calidad con allowDebug.*
 
 | Tool | Qué hace | Acceso |
 |---|---|---|
-| [`debug_breakpoints`](docs/TOOLS.md#depuracion) | **Puntos de parada externos (depurador).** Pone o quita puntos de parada externos para el usuario de la conexión (objeto y línea), como los de Eclipse. | ejecuta (DEV) |
-| [`debug_listen`](docs/TOOLS.md#depuracion) | **Esperar y adherirse al depurador.** Escucha hasta timeout_s a que un programa del usuario de la conexión pare en un punto de parada externo, se adhiere y devuelve la pila y las variables del marco actual. | ejecuta (DEV) |
-| [`debug_variables`](docs/TOOLS.md#depuracion) | **Variables del depurador.** Con una sesión adherida: valores de variables por nombre (p. ej. LV_X, LS_HEAD-KUNNR) o los hijos de una estructura o tabla por su id, y la pila si se pide. | ejecuta (DEV) |
-| [`debug_step`](docs/TOOLS.md#depuracion) | **Paso del depurador.** Con una sesión adherida: into, over, return o continue (hasta el siguiente punto de parada o el final). | ejecuta (DEV) |
-| [`debug_stop`](docs/TOOLS.md#depuracion) | **Cerrar la sesión de depuración.** Suelta el programa depurado (continúa) o lo termina, retira la escucha y cierra la sesión del depurador en el sistema. | ejecuta (DEV) |
+| [`debug_breakpoints`](docs/TOOLS.md#depuracion) | **Puntos de parada externos (depurador).** Pone o quita puntos de parada externos para el usuario de la conexión (objeto y línea), como los de Eclipse. | ejecuta (DEV o QAS con allowDebug) |
+| [`debug_listen`](docs/TOOLS.md#depuracion) | **Esperar y adherirse al depurador.** Escucha hasta timeout_s a que un programa del usuario de la conexión pare en un punto de parada externo, se adhiere y devuelve la pila y las variables del marco actual. | ejecuta (DEV o QAS con allowDebug) |
+| [`debug_variables`](docs/TOOLS.md#depuracion) | **Variables del depurador.** Con una sesión adherida: valores de variables por nombre (p. ej. LV_X, LS_HEAD-KUNNR) o los hijos de una estructura o tabla por su id, y la pila si se pide. | ejecuta (DEV o QAS con allowDebug) |
+| [`debug_step`](docs/TOOLS.md#depuracion) | **Paso del depurador.** Con una sesión adherida: into, over, return o continue (hasta el siguiente punto de parada o el final). | ejecuta (DEV o QAS con allowDebug) |
+| [`debug_stop`](docs/TOOLS.md#depuracion) | **Cerrar la sesión de depuración.** Suelta el programa depurado (continúa) o lo termina, retira la escucha y cierra la sesión del depurador en el sistema. | ejecuta (DEV o QAS con allowDebug) |
 
 <a id="g-documentacion"></a>
 ### Documentación SAP

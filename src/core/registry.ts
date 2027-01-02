@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { canWrite, resolveSystem, type Config, type SystemConfig, type SystemSource } from "./config.js";
+import { canDebug, canWrite, resolveSystem, type Config, type SystemConfig, type SystemSource } from "./config.js";
 import type { ConnectionPool, SapConnection } from "./connection.js";
 import { isSessionExpired, normalizeError, renderError, ToolError, type ErrorKind } from "./errors.js";
 import { budget } from "./output.js";
@@ -57,7 +57,7 @@ export function isVisible(def: ToolDef<any>, cfg: Config): boolean {
   if (sc && def.requires?.online && !cfg.sidecars[sc].allowOnline) return false;
   if (def.requires?.module && !cfg.systems.some((s) => s.modules.includes(def.requires!.module!))) return false;
   if (def.access === "write" && !cfg.systems.some(canWrite)) return false;
-  if (def.access === "exec" && !cfg.systems.some((s) => s.role === "DEV")) return false;
+  if (def.access === "exec" && !cfg.systems.some((s) => (def.debug ? canDebug(s) : s.role === "DEV"))) return false;
   return true;
 }
 
@@ -66,7 +66,7 @@ export function eligibleSystems(def: ToolDef<any>, cfg: Config): SystemConfig[] 
   return cfg.systems.filter((s) => {
     if (def.requires?.module && !s.modules.includes(def.requires.module)) return false;
     if (def.access === "write") return canWrite(s);
-    if (def.access === "exec") return s.role === "DEV";
+    if (def.access === "exec") return def.debug ? canDebug(s) : s.role === "DEV";
     return true;
   });
 }
@@ -202,7 +202,7 @@ export async function invoke(def: ToolDef<any>, rawArgs: Record<string, unknown>
         const where = eligibleSystems(def, env.config).map((s) => s.id).join(", ");
         throw new ToolError("MODULE", `${def.name} es del módulo "${mod}", no habilitado en ${systemId}. Disponible en: ${where}`);
       }
-      assertAccess(def.access, resolved.system);
+      assertAccess(def.access, resolved.system, def.debug === true);
       sap = sapConn = env.pool.get(resolved.system);
       if (def.requires?.adt?.length) missing = await sap.missingCapabilities(def.requires.adt);
     }

@@ -1,9 +1,9 @@
-import { canWrite, type Config, type SystemConfig } from "./config.js";
+import { canDebug, canWrite, type Config, type SystemConfig } from "./config.js";
 import { ToolError } from "./errors.js";
 import type { Access } from "./tool.js";
 
 /** Lanza POLICY si la tool no puede correr en ese sistema. */
-export function assertAccess(access: Access, s: SystemConfig): void {
+export function assertAccess(access: Access, s: SystemConfig, debug = false): void {
   if (access === "write" && !canWrite(s)) {
     throw new ToolError(
       "POLICY",
@@ -13,6 +13,7 @@ export function assertAccess(access: Access, s: SystemConfig): void {
       s.role === "DEV" ? `Para habilitarla, pon "allowWrite": true en su entrada de systems.json.` : undefined,
     );
   }
+  if (access === "exec" && debug && canDebug(s)) return;
   if (access === "exec" && s.role !== "DEV") {
     throw new ToolError("POLICY", `${s.id} es ${s.role}: solo se ejecuta código en sistemas de desarrollo.`);
   }

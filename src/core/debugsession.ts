@@ -11,7 +11,7 @@ import { stateDir } from "./telemetry.js";
 /**
  * Depurador de solo lectura (Ola 3, punto 13). Una sesión por sistema y proceso: escucha al usuario de la conexión,
  * se adhiere cuando salta un punto de parada externo y deja leer pila y variables. Libre en sistemas con datos
- * `test`, con las variables personales enmascaradas en `masked`, deshabilitado en `prod`. Nunca cambia valores.
+ * `test`, con las variables personales enmascaradas en `masked`, deshabilitado en `prod` salvo en un QAS con allowDebug. Nunca cambia valores.
  */
 export const IDE_ID = "abap-adt-dozimple";
 
@@ -61,8 +61,8 @@ export function terminalId(dir = stateDir()): string {
 }
 
 export function assertDebugAllowed(system: SystemConfig): void {
-  if (dataClassOf(system) === "prod") {
-    throw new ToolError("POLICY", `${system.id} tiene datos productivos: el depurador está deshabilitado en ese caso.`, 'Depura en un sistema de desarrollo con dataClass "test" o "masked".');
+  if (dataClassOf(system) === "prod" && !(system.role === "QAS" && system.allowDebug)) {
+    throw new ToolError("POLICY", `${system.id} tiene datos productivos: el depurador está deshabilitado en ese caso.`, 'Depura en un sistema de desarrollo con dataClass "test" o "masked", o en un QAS con "allowDebug": true en systems.json.');
   }
 }
 

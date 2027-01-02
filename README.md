@@ -61,7 +61,7 @@ and **a failure is never presented as an empty result or as success**.
 | [Repository exploration](#g-exploracion) | Read and understand any ABAP object and its relations, on ECC and S/4HANA. | 17 |
 | [Data queries](#g-datos) | Query tables with ABAP SQL, read-only, with sensitive and personal data protected. | 8 |
 | [Incident diagnosis](#g-diagnostico) | One conversation for what used to take ST22, SM37, SLG1 and /IWFND/ERROR_LOG. | 8 |
-| [Read-only debugging](#g-depuracion) | See where a program stops and what its values are, without changing anything and only in development. | 5 |
+| [Read-only debugging](#g-depuracion) | See where a program stops and what its values are, without changing anything; in development, or on a quality system with allowDebug. | 5 |
 | [SAP documentation](#g-documentacion) | Answer from official documentation and check which syntax exists in each release. | 7 |
 | [Controlled writes](#g-escritura) | Save changes only in development, in the right transport, previewed and confirmed by a human. | 12 |
 | [DoZimple Transport Risk](#g-transport-risk) | Decide whether a whole release can go to QA or production, with the why in business terms. | 7 |
@@ -189,15 +189,15 @@ Summary per group; each tool's details — parameters, types, defaults, requirem
 <a id="g-depuracion"></a>
 ### Read-only debugging
 
-*See where a program stops and what its values are, without changing anything and only in development.*
+*See where a program stops and what its values are, without changing anything; in development, or on a quality system with allowDebug.*
 
 | Tool | What it does | Access |
 |---|---|---|
-| [`debug_breakpoints`](docs/TOOLS.md#depuracion) | **External breakpoints (debugger).** Sets or clears external breakpoints for the connection user (object and line); only on development systems with test data, with confirmation. | executes (DEV) |
-| [`debug_listen`](docs/TOOLS.md#depuracion) | **Wait and attach to the debugger.** Listens up to a timeout for a program of the connection user to stop at an external breakpoint, attaches and returns the stack and the variables of the current frame. Read-only; personal variables masked on masked-data systems; disabled with production data. | executes (DEV) |
-| [`debug_variables`](docs/TOOLS.md#depuracion) | **Debugger variables.** With an attached session: values by name, components of a structure or table by id, and the stack. | executes (DEV) |
-| [`debug_step`](docs/TOOLS.md#depuracion) | **Debugger step.** Into, over, return or continue; returns the stack and variables afterwards; closes the session when the program ends. | executes (DEV) |
-| [`debug_stop`](docs/TOOLS.md#depuracion) | **Close the debug session.** Releases or terminates the debuggee, removes the listener and closes the session. | executes (DEV) |
+| [`debug_breakpoints`](docs/TOOLS.md#depuracion) | **External breakpoints (debugger).** Sets or clears external breakpoints for the connection user (object and line); on development systems with test data or on a quality system with allowDebug, with confirmation. | executes (DEV or QAS with allowDebug) |
+| [`debug_listen`](docs/TOOLS.md#depuracion) | **Wait and attach to the debugger.** Listens up to a timeout for a program of the connection user to stop at an external breakpoint, attaches and returns the stack and the variables of the current frame. Read-only; personal variables masked on masked-data systems; disabled with production data unless the quality system has allowDebug. | executes (DEV or QAS with allowDebug) |
+| [`debug_variables`](docs/TOOLS.md#depuracion) | **Debugger variables.** With an attached session: values by name, components of a structure or table by id, and the stack. | executes (DEV or QAS with allowDebug) |
+| [`debug_step`](docs/TOOLS.md#depuracion) | **Debugger step.** Into, over, return or continue; returns the stack and variables afterwards; closes the session when the program ends. | executes (DEV or QAS with allowDebug) |
+| [`debug_stop`](docs/TOOLS.md#depuracion) | **Close the debug session.** Releases or terminates the debuggee, removes the listener and closes the session. | executes (DEV or QAS with allowDebug) |
 
 <a id="g-documentacion"></a>
 ### SAP documentation

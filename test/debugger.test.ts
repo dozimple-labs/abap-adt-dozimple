@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { parseConfig } from "../src/core/config.js";
-import { breakpointsOf, getSession, presentVariable, resetSessionsForTests, terminalId } from "../src/core/debugsession.js";
+import { assertDebugAllowed, breakpointsOf, getSession, presentVariable, resetSessionsForTests, terminalId } from "../src/core/debugsession.js";
+import { assertAccess } from "../src/core/policy.js";
+import { eligibleSystems } from "../src/core/registry.js";
 import type { ToolDef } from "../src/core/tool.js";
 import tools from "../src/tools/core/debugger.js";
 
@@ -102,4 +104,51 @@ describe("depurador · flujo completo con cliente falso", () => {
     await expect(vars.run({ stack: true, max_variables: 10 }, ctx(DEV_MASK).ctx)).rejects.toThrow(/debug_listen primero/);
     expect(String(await stop.run({ terminate: false }, t.ctx))).toMatch(/cerrada|No había/);
   }, 15_000);
+});
+
+describe("depurador en calidad con allowDebug", () => {
+  const qcfg = parseConfig({ systems: [{ ...base, id: "DEV", role: "DEV" }, { ...base, id: "QAS_SI", role: "QAS", allowDebug: true }, { ...base, id: "QAS_NO", role: "QAS" }, { ...base, id: "PRD", role: "PRD" }] });
+  const [, QAS_SI, QAS_NO, PRD] = qcfg.systems;
+
+  it("la política deja pasar solo las tools del depurador, y solo en el QAS habilitado", () => {
+    expect(() => assertAccess("exec", QAS_SI, true)).not.toThrow();
+    expect(() => assertAccess("exec", QAS_SI)).toThrow(/solo se ejecuta/);
+    expect(() => assertAccess("exec", QAS_NO, true)).toThrow(/solo se ejecuta/);
+    expect(() => assertAccess("exec", PRD, true)).toThrow(/solo se ejecuta/);
+    expect(() => assertAccess("write", QAS_SI, true)).toThrow(/nunca escribe/);
+  });
+  it("sin allowDebug, los datos productivos siguen bloqueando el depurador", () => {
+    expect(() => assertDebugAllowed(QAS_NO)).toThrow(/datos productivos/);
+    expect(() => assertDebugAllowed(QAS_SI)).not.toThrow();
+  });
+  it("allowDebug se rechaza en PRD y en DEV al cargar la configuración", () => {
+    expect(() => parseConfig({ systems: [{ ...base, id: "P", role: "PRD", allowDebug: true }] })).toThrow(/allowDebug solo se admite en sistemas QAS/);
+    expect(() => parseConfig({ systems: [{ ...base, id: "D", role: "DEV", allowDebug: true }] })).toThrow(/allowDebug solo se admite en sistemas QAS/);
+  });
+  it("en el QAS habilitado las variables personales salen enmascaradas", () => {
+    const v = { ID: "LV_NAME1", NAME: "LV_NAME1", VALUE: "Alguien", META_TYPE: "simple", ACTUAL_TYPE_NAME: "C", DECLARED_TYPE_NAME: "C", TECHNICAL_TYPE: "C", TABLE_LINES: 0 } as any;
+    expect(presentVariable(QAS_SI, v).masked).toBe(true);
+    expect(presentVariable(QAS_SI, { ...v, ID: "LV_LIFNR", NAME: "LV_LIFNR", VALUE: "1101" }).value).toBe("1101");
+  });
+  it("solo las cinco tools del depurador llevan la marca debug", () => {
+    expect((tools as ToolDef<any>[]).every((t) => t.debug === true && t.access === "exec")).toBe(true);
+  });
+});
+
+describe("allowDebug no abre nada más", () => {
+  const qcfg = parseConfig({ systems: [{ ...base, id: "QAS_SI", role: "QAS", allowDebug: true }, { ...base, id: "PRD_TEST", role: "PRD", dataClass: "test" }] });
+  const [QAS_SI, PRD_TEST] = qcfg.systems;
+  const otra = { name: "otra_exec", access: "exec" } as ToolDef<any>;
+
+  it("una tool exec sin la marca debug no es elegible ni visible con solo un QAS habilitado", () => {
+    expect(eligibleSystems(otra, qcfg)).toEqual([]);
+    expect(eligibleSystems(bps, qcfg).map((s) => s.id)).toEqual(["QAS_SI"]);
+  });
+  it("un PRD con datos de prueba sigue sin depurarse", () => {
+    expect(() => assertAccess("exec", PRD_TEST, true)).toThrow(/solo se ejecuta/);
+  });
+  it("los hijos de una estructura también salen enmascarados", () => {
+    const v = { ID: "LT_KNA1[1]-NAME1", NAME: "LT_KNA1[1]-NAME1", VALUE: "Alguien", META_TYPE: "simple", ACTUAL_TYPE_NAME: "C", DECLARED_TYPE_NAME: "C", TECHNICAL_TYPE: "C", TABLE_LINES: 0 } as any;
+    expect(presentVariable(QAS_SI, v).masked).toBe(true);
+  });
 });

@@ -11,7 +11,7 @@ import { defineTool, type ToolContext } from "../../core/tool.js";
 /**
  * Depurador de solo lectura: puntos de parada externos (solo sistemas de prueba, con confirmación), escucha y
  * adhesión al propio usuario, pila, variables y pasos. Nunca cambia el valor de una variable ni el flujo salvo
- * los pasos que pide la persona. Todo es `exec`: solo sistemas DEV y con rastro en el registro de auditoría.
+ * los pasos que pide la persona. Todo es `exec`: sistemas DEV, o un QAS con allowDebug, y con rastro en el registro de auditoría.
  */
 const BP = z.object({ object_name: z.string().min(1), object_type: z.string().optional().describe(TYPE_HELP), line: z.number().int().min(1) });
 
@@ -43,9 +43,10 @@ const debugBreakpoints = defineTool({
   title: "Puntos de parada externos (depurador)",
   description:
     "Pone o quita puntos de parada externos para el usuario de la conexión (objeto y línea), como los de Eclipse. " +
-    "Solo en sistemas de desarrollo con datos de prueba y con confirmación. Después, debug_listen espera a que el " +
+    "En sistemas de desarrollo con datos de prueba o en un sistema de calidad con allowDebug, y con confirmación. Después, debug_listen espera a que el " +
     "programa pase por ahí. clear quita los puestos desde este servidor.",
   access: "exec",
+  debug: true,
   confirm: true,
   confirmWhat: "puntos de parada en el sistema",
   input: {
@@ -54,7 +55,7 @@ const debugBreakpoints = defineTool({
   },
   async preview({ action, breakpoints }, ctx) {
     assertDebugAllowed(ctx.system);
-    if (dataClassOf(ctx.system) !== "test") throw new ToolError("POLICY", `${ctx.system.id} no tiene datos de prueba (dataClass test): los puntos de parada solo se ponen ahí.`);
+    if (dataClassOf(ctx.system) !== "test" && !(ctx.system.role === "QAS" && ctx.system.allowDebug)) throw new ToolError("POLICY", `${ctx.system.id} no tiene datos de prueba (dataClass test) ni es un QAS con allowDebug: los puntos de parada solo se ponen ahí.`);
     if (action === "set" && !breakpoints.length) throw new ToolError("INPUT", "Indica al menos un punto de parada (objeto y línea).");
     const c = await ctx.sap.adt();
     const lines: string[] = [];
@@ -114,8 +115,9 @@ const debugListen = defineTool({
   description:
     "Escucha hasta timeout_s a que un programa del usuario de la conexión pare en un punto de parada externo, se " +
     "adhiere y devuelve la pila y las variables del marco actual. Solo lectura: no cambia valores. En sistemas con " +
-    "datos enmascarados, las variables personales salen ocultas; con datos productivos no funciona.",
+    "datos enmascarados, las variables personales salen ocultas; con datos productivos, solo en un QAS con allowDebug.",
   access: "exec",
+  debug: true,
   confirm: false,
   input: {
     timeout_s: z.number().int().min(5).max(120).default(60),
@@ -161,6 +163,7 @@ const debugVariables = defineTool({
     "estructura o tabla por su id, y la pila si se pide. Solo lectura; variables personales enmascaradas según el " +
     "sistema.",
   access: "exec",
+  debug: true,
   confirm: false,
   input: {
     names: z.array(z.string().min(1)).max(50).optional().describe("Nombres o ids de variables a leer"),
@@ -194,6 +197,7 @@ const debugStep = defineTool({
     "Con una sesión adherida: into, over, return o continue (hasta el siguiente punto de parada o el final). Devuelve " +
     "la pila y las variables tras el paso. Si el programa termina, la sesión se cierra y lo dice.",
   access: "exec",
+  debug: true,
   confirm: false,
   timeoutMs: 150_000,
   input: {
@@ -230,6 +234,7 @@ const debugStop = defineTool({
   title: "Cerrar la sesión de depuración",
   description: "Suelta el programa depurado (continúa) o lo termina, retira la escucha y cierra la sesión del depurador en el sistema.",
   access: "exec",
+  debug: true,
   confirm: false,
   input: { terminate: z.boolean().default(false).describe("true: termina el programa depurado en vez de dejarlo seguir") },
   async run({ terminate }, ctx) {

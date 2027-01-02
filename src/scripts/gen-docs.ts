@@ -62,7 +62,7 @@ function toolSection(d: ToolDef<any>, credits: Array<keyof typeof CREDITS>): str
   if (d.requires?.module) req.push(`módulo \`${d.requires.module}\` habilitado en el sistema`);
   if (d.requires?.sidecar) req.push(`componente \`${d.requires.sidecar}\` configurado`);
   if (d.requires?.online) req.push("búsqueda online habilitada (consulta filtrada)");
-  out.push(`| | |`, `|---|---|`, `| **Acceso** | ${ACCESS[d.access]} |`);
+  out.push(`| | |`, `|---|---|`, `| **Acceso** | ${d.debug ? "Ejecuta código (DEV, o un QAS con `allowDebug`)" : ACCESS[d.access]} |`);
   if (req.length) out.push(`| **Requiere** | ${req.join("; ")} |`);
   const c = credits.length
     ? credits.map((k) => `[${CREDITS[k].what}](${CREDITS[k].url}) — ${CREDITS[k].by} (${CREDITS[k].license}, ${CREDITS[k].kind})`).join("<br>")
@@ -130,6 +130,7 @@ const ACCESS_SHORT: Record<Lang, Record<string, string>> = {
   es: { read: "lectura", exec: "ejecuta (DEV)", write: "escribe (DEV autorizado)", local: "local" },
   en: { read: "read", exec: "executes (DEV)", write: "writes (authorized DEV)", local: "local" },
 };
+const DEBUG_SHORT: Record<Lang, string> = { es: "ejecuta (DEV o QAS con allowDebug)", en: "executes (DEV or QAS with allowDebug)" };
 /** Primera frase: termina en punto seguido de mayúscula o fin (no corta «p. ej.»). */
 const firstSentence = (s: string) => {
   const t = s.replace(/\n+/g, " ").replace(/\b(p\. ej|e\.g|i\.e)\./g, "$1\u0000"); // abreviaturas: no terminan frase
@@ -163,7 +164,7 @@ function readmeBlocks(lang: Lang): Record<string, string> {
           ? TOOLS_EN[t.name]
           : `**${/[.?!]$/.test(d.title) ? d.title : d.title + "."}** ${firstSentence(d.description)}`;
         if (!summary) throw new Error(`Falta el resumen en inglés de ${t.name} (src/core/catalog.en.ts)`);
-        return `| [\`${t.name}\`](docs/TOOLS.md#${g.id}) | ${esc(summary)} | ${ACCESS_SHORT[lang][d.access]} |`;
+        return `| [\`${t.name}\`](docs/TOOLS.md#${g.id}) | ${esc(summary)} | ${d.debug ? DEBUG_SHORT[lang] : ACCESS_SHORT[lang][d.access]} |`;
       }),
       "",
     ].join("\n"),

@@ -1038,15 +1038,15 @@ Mensajes de sistema de SM02 (aviso de parada, mantenimiento…): texto, mandante
 <a id="depuracion"></a>
 ## Depuración de solo lectura
 
-*Ver dónde se para un programa y qué valores tiene, sin cambiar nada y solo en desarrollo.*
+*Ver dónde se para un programa y qué valores tiene, sin cambiar nada; en desarrollo o en un sistema de calidad con allowDebug.*
 
 ### `debug_breakpoints` — Puntos de parada externos (depurador)
 
-Pone o quita puntos de parada externos para el usuario de la conexión (objeto y línea), como los de Eclipse. Solo en sistemas de desarrollo con datos de prueba y con confirmación. Después, debug_listen espera a que el programa pase por ahí. clear quita los puestos desde este servidor.
+Pone o quita puntos de parada externos para el usuario de la conexión (objeto y línea), como los de Eclipse. En sistemas de desarrollo con datos de prueba o en un sistema de calidad con allowDebug, y con confirmación. Después, debug_listen espera a que el programa pase por ahí. clear quita los puestos desde este servidor.
 
 | | |
 |---|---|
-| **Acceso** | Ejecuta código (solo sistemas DEV) |
+| **Acceso** | Ejecuta código (DEV, o un QAS con `allowDebug`) |
 | **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia)<br>[ABAP Remote FS (vscode_abap_remote_fs)](https://github.com/marcellourbani/vscode_abap_remote_fs) — Marcello Urbani (MIT, idea)<br>[vibing-steampunk](https://github.com/oisee/vibing-steampunk) — oisee y contribuidores (MIT, idea) |
 
 | Parámetro | Tipo | Por defecto | Descripción |
@@ -1059,11 +1059,11 @@ Pone o quita puntos de parada externos para el usuario de la conexión (objeto y
 
 ### `debug_listen` — Esperar y adherirse al depurador
 
-Escucha hasta timeout_s a que un programa del usuario de la conexión pare en un punto de parada externo, se adhiere y devuelve la pila y las variables del marco actual. Solo lectura: no cambia valores. En sistemas con datos enmascarados, las variables personales salen ocultas; con datos productivos no funciona.
+Escucha hasta timeout_s a que un programa del usuario de la conexión pare en un punto de parada externo, se adhiere y devuelve la pila y las variables del marco actual. Solo lectura: no cambia valores. En sistemas con datos enmascarados, las variables personales salen ocultas; con datos productivos, solo en un QAS con allowDebug.
 
 | | |
 |---|---|
-| **Acceso** | Ejecuta código (solo sistemas DEV) |
+| **Acceso** | Ejecuta código (DEV, o un QAS con `allowDebug`) |
 | **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia)<br>[ABAP Remote FS (vscode_abap_remote_fs)](https://github.com/marcellourbani/vscode_abap_remote_fs) — Marcello Urbani (MIT, idea)<br>[vibing-steampunk](https://github.com/oisee/vibing-steampunk) — oisee y contribuidores (MIT, idea) |
 
 | Parámetro | Tipo | Por defecto | Descripción |
@@ -1080,7 +1080,7 @@ Con una sesión adherida: valores de variables por nombre (p. ej. LV_X, LS_HEAD-
 
 | | |
 |---|---|
-| **Acceso** | Ejecuta código (solo sistemas DEV) |
+| **Acceso** | Ejecuta código (DEV, o un QAS con `allowDebug`) |
 | **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia)<br>[ABAP Remote FS (vscode_abap_remote_fs)](https://github.com/marcellourbani/vscode_abap_remote_fs) — Marcello Urbani (MIT, idea) |
 
 | Parámetro | Tipo | Por defecto | Descripción |
@@ -1099,7 +1099,7 @@ Con una sesión adherida: into, over, return o continue (hasta el siguiente punt
 
 | | |
 |---|---|
-| **Acceso** | Ejecuta código (solo sistemas DEV) |
+| **Acceso** | Ejecuta código (DEV, o un QAS con `allowDebug`) |
 | **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia)<br>[ABAP Remote FS (vscode_abap_remote_fs)](https://github.com/marcellourbani/vscode_abap_remote_fs) — Marcello Urbani (MIT, idea) |
 
 | Parámetro | Tipo | Por defecto | Descripción |
@@ -1116,7 +1116,7 @@ Suelta el programa depurado (continúa) o lo termina, retira la escucha y cierra
 
 | | |
 |---|---|
-| **Acceso** | Ejecuta código (solo sistemas DEV) |
+| **Acceso** | Ejecuta código (DEV, o un QAS con `allowDebug`) |
 | **Créditos** | [abap-adt-api](https://github.com/marcellourbani/abap-adt-api) — Marcello Urbani (MIT, dependencia)<br>[ABAP Remote FS (vscode_abap_remote_fs)](https://github.com/marcellourbani/vscode_abap_remote_fs) — Marcello Urbani (MIT, idea) |
 
 | Parámetro | Tipo | Por defecto | Descripción |
