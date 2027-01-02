@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+## [2.3.0] - 2027-01-01
+
+Corrección para crear módulos de función nuevos con `writePackages`, avisos de variante en las pruebas de calidad y dos dependencias al día.
+
 ### Seguridad
 - **axios (1.20.0 a 1.22.0):** corrige la excepción no capturada al limpiar la señal de `fetch` con un prototipo contaminado y el salto de `allowAbsoluteUrls` con una `baseURL` de solo barra (severidad alta). El MCP la usa directo en el módulo Transport Risk y por `abap-adt-api`.
 - **hono (4.13.23 a 4.13.28):** corrige la confusión de rutas en los adaptadores de AWS Lambda (severidad baja). Llega solo por `@modelcontextprotocol/sdk`; el MCP no usa esos adaptadores.
