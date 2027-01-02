@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 
+### Seguridad
+- **axios (1.20.0 a 1.22.0):** corrige la excepción no capturada al limpiar la señal de `fetch` con un prototipo contaminado y el salto de `allowAbsoluteUrls` con una `baseURL` de solo barra (severidad alta). El MCP la usa directo en el módulo Transport Risk y por `abap-adt-api`.
+- **hono (4.13.23 a 4.13.28):** corrige la confusión de rutas en los adaptadores de AWS Lambda (severidad baja). Llega solo por `@modelcontextprotocol/sdk`; el MCP no usa esos adaptadores.
+
 ### Cambiado
 - **`run_atc` sin `variant` avisa que usa la variante por defecto del sistema.** La salida lo dice y sugiere pasar la misma variante explícita (p. ej. una `S4HANA_READINESS_*`) para la preparación a S/4HANA o para comparar con un informe. Sin llamadas extra a SAP; la caché de resultados no cambia.
 
